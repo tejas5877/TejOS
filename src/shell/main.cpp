@@ -1780,7 +1780,6 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE, PWSTR, int) {
     SetTimer(g_msg, 2, 200, nullptr);
     SetTimer(g_msg, 9, 3000, nullptr);  // pré-carregar o menu de contexto (depois que o Shell já apareceu)
     Log(L"pronto: %zu apps no Dock", apps::list.size());
-    if (!soDock) SetTimer(nullptr, 0, 20000, AvisoBetaRust);  // o aviso do BETA-TEST, depois de o Shell assentar
     boot::Done();
     mesa::RunStartupApps();  // só quando o Shell é o shell do Windows (o Explorador não abre no login)
     PreloadApps();

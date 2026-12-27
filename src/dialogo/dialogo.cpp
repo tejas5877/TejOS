@@ -23,7 +23,12 @@ static HMODULE g_self;
 // o escolher roda no próprio programa, sem WacOSFinder.exe. Vale para todos os programas (sem dialogo.txt);
 // C:\Users\Public\MacDialogo-desligado.txt devolve o diálogo do Windows.
 int FinderEscolher(HINSTANCE hi, const std::wstring& dirBin, const std::wstring& cmd);
-static const wchar_t* PASTA_SHELL = L"C:\\TejOS\\bin";
+static std::wstring ShellBinDir() {
+    wchar_t loc[MAX_PATH] = {};
+    if (GetEnvironmentVariableW(L"LOCALAPPDATA", loc, MAX_PATH))
+        return std::wstring(loc) + L"\\Programs\\TejOS\\bin";
+    return L"";
+}
 #endif
 static const CLSID CLSID_Open = { 0xDC1C5A9C, 0xE88A, 0x4DDE, { 0xA5, 0xA1, 0x60, 0xF8, 0x2A, 0x20, 0xAE, 0xF7 } };
 static const CLSID CLSID_Save = { 0xC0B4E2F3, 0xBA21, 0x4773, { 0x8D, 0xBA, 0x33, 0x5E, 0xC9, 0x46, 0xEB, 0x8B } };
@@ -143,7 +148,8 @@ public:
     // IModalWindow
     STDMETHODIMP Show(HWND owner) override {
 #ifdef DIALOGO_NATIVO
-        std::wstring finder = std::wstring(PASTA_SHELL) + L"\\TejOSFinder.exe";
+        std::wstring finder = ShellBinDir() + L"\\TejOSFinder.exe";
+        if (GetFileAttributesW(finder.c_str()) == INVALID_FILE_ATTRIBUTES) finder = SelfDir() + L"\\TejOSFinder.exe";
         if (GetKeyState(VK_SHIFT) & 0x8000) return inner->Show(owner);  // escape: o original
 #else
         std::wstring finder = SelfDir() + L"\\TejOSFinder.exe";

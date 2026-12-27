@@ -295,7 +295,8 @@ void encaixe::Start() {
         Log(L"encaixe: o do Windows (encaixe_windows=1)");
     }
     if (!g_ev) g_ev = SetWinEventHook(EVENT_SYSTEM_MOVESIZESTART, EVENT_SYSTEM_MOVESIZEEND, nullptr, OnEvent, 0, 0, WINEVENT_OUTOFCONTEXT | shell::SemProprio());
-    Log(L"encaixe: ligado (encaixe do Windows %ls nesta sessão)", g_turnedOff ? L"desligado" : L"já estava desligado");
+    if (UseWindowsSnap()) Log(L"encaixe: usando o encaixe nativo do Windows (encaixe_windows=1)");
+    else Log(L"encaixe: ligado (encaixe do Windows %ls nesta sessão)", g_turnedOff ? L"desligado" : L"já estava desligado");
 }
 
 void encaixe::Stop() {

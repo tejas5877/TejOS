@@ -5,6 +5,7 @@
 // só muda se o arquivo com o nome novo existir. Os nomes internos (ProgIDs SequoiaMusic.Audio, a chave
 // Software\SequoiaShell, classes de janela) ficam como estão, para não desfazer as associações de arquivo.
 #include "shell.h"
+#include <tlhelp32.h>
 #include <regex>
 #include <thread>
 
@@ -109,6 +110,27 @@ void migrar::Registro() {
                     L"Software\\SequoiaShell" })
         n += Corrige(HKEY_CURRENT_USER, k, nullptr, true);
     if (n) Log(L"tejos: %d caminho(s) do nome velho corrigido(s) no registro", n);
+    // remove stale WacOS toast AUMID key so notifications only use TejOS.Atualizacao
+    if (RegDeleteTreeW(HKEY_CURRENT_USER, L"Software\\Classes\\AppUserModelId\\WacOS.Atualizacao") == ERROR_SUCCESS)
+        Log(L"tejos: removida chave antiga AppUserModelId\\WacOS.Atualizacao");
+    // stop orphaned legacy WacOS helper processes left over from prior installs
+    std::thread([] {
+        HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+        if (snap == INVALID_HANDLE_VALUE) return;
+        PROCESSENTRY32W pe{ sizeof(pe) };
+        if (Process32FirstW(snap, &pe)) {
+            do {
+                if (_wcsnicmp(pe.szExeFile, L"WacOS", 5) == 0 && _wcsicmp(pe.szExeFile, L"WacOSShell.exe") != 0) {
+                    if (HANDLE hp = OpenProcess(PROCESS_TERMINATE, FALSE, pe.th32ProcessID)) {
+                        TerminateProcess(hp, 0);
+                        CloseHandle(hp);
+                        Log(L"tejos: encerrado processo legado %ls (pid %lu)", pe.szExeFile, pe.th32ProcessID);
+                    }
+                }
+            } while (Process32NextW(snap, &pe));
+        }
+        CloseHandle(snap);
+    }).detach();
     // a tarefa que abre o Shell no login: "SequoiaShell" / "WacOS" vira "TejOS" (uma vez; em segundo plano)
     if (shell::Setting(L"tejos_tarefa", L"0") == L"1") return;
     shell::SetSetting(L"tejos_tarefa", L"1");

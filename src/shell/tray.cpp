@@ -62,10 +62,27 @@ int tray::PrivacyBits() {
     return bits;
 }
 
+static std::wstring FallbackTip(HWND h) {
+    DWORD pid = 0; GetWindowThreadProcessId(h, &pid);
+    if (!pid) return L"";
+    HANDLE ph = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid);
+    if (!ph) return L"";
+    wchar_t path[MAX_PATH] = {}; DWORD n = MAX_PATH;
+    std::wstring name;
+    if (QueryFullProcessImageNameW(ph, 0, path, &n)) {
+        const wchar_t* b = wcsrchr(path, L'\\');
+        name = b ? b + 1 : path;
+        if (name.size() > 4 && !_wcsicmp(name.c_str() + name.size() - 4, L".exe")) name.resize(name.size() - 4);
+    }
+    CloseHandle(ph);
+    return name;
+}
+
 static void Apply(TrayIcon& c, const NotifyIconData32& n) {
     if (n.uFlags & NIF_MESSAGE) c.callback = n.uCallbackMessage;
     if (n.uFlags & NIF_ICON) { if (c.icon) DestroyIcon(c.icon); c.icon = n.hIcon ? CopyIcon((HICON)(ULONG_PTR)n.hIcon) : nullptr; }
     if (n.uFlags & NIF_TIP) c.tip = n.szTip;
+    if (c.tip.empty() && c.hwnd) c.tip = FallbackTip(c.hwnd);
     if ((n.uFlags & NIF_STATE) && (n.dwStateMask & NIS_HIDDEN)) c.hidden = (n.dwState & NIS_HIDDEN) != 0;
     if (n.uFlags & NIF_GUID) c.guid = n.guidItem;
 }

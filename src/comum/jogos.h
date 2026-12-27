@@ -114,7 +114,8 @@ inline bool ProgramaNaoJogo(const std::wstring& caminhoOriginal) {
     bool obs = (exe == L"obs64.exe" || exe == L"obs32.exe" || exe == L"obs.exe") &&
                (c.find(L"\\bin\\64bit\\") != std::wstring::npos || c.find(L"\\bin\\32bit\\") != std::wstring::npos) &&
                Existe(caminhoOriginal.substr(0, barra) + L"\\obs.dll");
-    return obs && !AntiCheatAoLado(caminhoOriginal.substr(0, barra));
+    bool zoom = (exe == L"zoom.exe") && (c.find(L"\\zoom\\bin\\") != std::wstring::npos);
+    return (obs || zoom) && !AntiCheatAoLado(caminhoOriginal.substr(0, barra));
 }
 
 // O .exe é de jogo / launcher / anti-cheat? (caminho completo; não abre o processo)
