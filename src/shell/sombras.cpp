@@ -47,7 +47,20 @@ bool Eligible(HWND h) {
     for (auto c : { L"Shell_TrayWnd", L"ArquivosJanela", L"AjustesJanela", L"MonitorAtividadeJanela", L"TerminalMacJanela", L"CalculadoraJanela", L"NotasJanela", L"NotasRapidaJanela", L"MacJanelaBarra" })
         if (!wcscmp(cls, c)) return false;
     RECT r; GetWindowRect(h, &r);
-    return r.right - r.left >= 200 && r.bottom - r.top >= 120;
+    if (r.right - r.left < 200 || r.bottom - r.top < 120) return false;
+    // Janela encaixada em altura cheia (Snap metade/terço no Win11): a sombra externa vaza sobre a janela vizinha
+    RECT vis = r;
+    if (FAILED(DwmGetWindowAttribute(h, DWMWA_EXTENDED_FRAME_BOUNDS, &vis, sizeof(vis)))) vis = r;
+    HMONITOR hm = MonitorFromRect(&vis, MONITOR_DEFAULTTONEAREST);
+    MONITORINFO mi{ sizeof(mi) };
+    if (hm && GetMonitorInfoW(hm, &mi)) {
+        RECT wa = shell::WorkAreaFor(hm);
+        if (IsRectEmpty(&wa)) wa = mi.rcWork;
+        if (vis.top <= wa.top + 1 && vis.bottom >= wa.bottom - 1 &&
+            (vis.left <= wa.left + 1 || vis.right >= wa.right - 1))
+            return false;
+    }
+    return true;
 }
 
 bool Active(HWND h) { HWND f = GetForegroundWindow(); return f && GetAncestor(f, GA_ROOTOWNER) == GetAncestor(h, GA_ROOTOWNER); }

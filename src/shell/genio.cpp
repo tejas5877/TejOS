@@ -280,8 +280,11 @@ bool Snap(HWND h, bool show, std::vector<uint32_t>& px, int& w, int& hh) {
     if (g_capTh) HideCap();
     if (FAILED(DwmRegisterThumbnail(g_cap, h, &g_capTh))) { g_capTh = nullptr; return false; }
     SIZE sz{};
-    if (SUCCEEDED(DwmQueryThumbnailSourceSize(g_capTh, &sz)) && sz.cx > 2 * g_a.inset && sz.cy > 2 * g_a.inset)
-        g_a.src = { g_a.inset, g_a.maxed ? g_a.inset : 0, sz.cx - g_a.inset, sz.cy - g_a.inset };
+    if (SUCCEEDED(DwmQueryThumbnailSourceSize(g_capTh, &sz)) && sz.cx > 2 * g_a.inset && sz.cy > 2 * g_a.inset) {
+        int topIn = g_a.maxed ? g_a.inset : std::clamp<int>(g_a.src.top, 0, sz.cy / 4);
+        int botIn = g_a.maxed ? g_a.inset : std::clamp<int>(g_a.inset, 0, sz.cy / 4);
+        g_a.src = { g_a.inset, topIn, sz.cx - g_a.inset, sz.cy - botIn };
+    }
     w = g_a.src.right - g_a.src.left; hh = g_a.src.bottom - g_a.src.top;
     if (w < 4 || hh < 4 || w > 16384 || hh > 16384) { HideCap(); return false; }
     BOOL cloak = show ? FALSE : TRUE;
@@ -426,7 +429,9 @@ bool Start(HWND h) {
     // Com as faixas em trapézio (bordas iguais às das vizinhas) a borda é uma linha quebrada sem degraus: ~6 px de
     // janela por faixa bastam. Eram ~3 px (até 200 faixas, 700 no total): montar tudo levava ~30 ms antes de a janela
     // se mexer, e numa GTX 1660 a "pausa antes de minimizar" aparecia (Reddit, 20/11/2026)
-    const int n0 = std::clamp((int)((g_a.win.bottom - g_a.win.top) / 10), 24, 72);
+    UINT dpi = GetDpiForWindow(h); if (!dpi) dpi = 96;
+    const int pitch = std::max(6, MulDiv(10, (int)dpi, 96));
+    const int n0 = std::clamp((int)((g_a.win.bottom - g_a.win.top) / pitch), 24, 72);
     // Cada nível menor só aparece com a janela já estreita e baixa no funil (a escala dele na tela é ~0,55 da do anterior):
     // as faixas acompanham essa altura. Com n0/2 em todos os níveis eram centenas de faixas e curvas montadas antes
     // de a janela se mexer (uma pausa no começo de minimizar em PCs mais fracos; PR #12 apontou, 21/11/2026)
