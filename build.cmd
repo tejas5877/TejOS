@@ -93,10 +93,10 @@ if /i not "%1"=="finder" (
 )
 if /i not "%1"=="menu" (
   if exist src\finder\main.cpp (
-    set "FINDER_SRCS="
-    for %%f in (src\finder\*.cpp) do if /i not "%%~nxf"=="search.cpp" call set "FINDER_SRCS=%%FINDER_SRCS%% %%f"
+    type nul > bin\obj\finder.rsp
+    for %%f in (src\finder\*.cpp) do if /i not "%%~nxf"=="search.cpp" echo %%f>> bin\obj\finder.rsp
     cl %CFLAGS% /c src\finder\search.cpp || exit /b 1
-    cl %CFLAGS% /MP %FINDER_SRCS% bin\obj\search.obj bin\obj\context_menu.obj %RES%\TejOSFinder.res /Fe:bin\TejOSFinder.exe %LFLAGS% d3d11.lib dxgi.lib dcomp.lib windowscodecs.lib || exit /b 1
+    cl %CFLAGS% /MP @bin\obj\finder.rsp bin\obj\search.obj bin\obj\context_menu.obj %RES%\TejOSFinder.res /Fe:bin\TejOSFinder.exe %LFLAGS% d3d11.lib dxgi.lib dcomp.lib windowscodecs.lib || exit /b 1
   )
 )
 if /i not "%1"=="" exit /b 0
@@ -160,10 +160,10 @@ if /i "%1"=="apps" exit /b 0
 :shell
 rem /PDBALTPATH: o exe guarda so o nome do PDB (o caminho completo tem o nome da conta do Windows)
 rem /Zi + /DEBUG: simbolos em bin\obj\TejOSShell.pdb (perfil de CPU e falhas); /OPT:REF,ICF mantem o exe enxuto
-set "SHELL_SRCS="
-for %%f in (src\shell\*.cpp) do if /i not "%%~nxf"=="spotlight.cpp" call set "SHELL_SRCS=%%SHELL_SRCS%% %%f"
+type nul > bin\obj\shell.rsp
+for %%f in (src\shell\*.cpp) do if /i not "%%~nxf"=="spotlight.cpp" echo %%f>> bin\obj\shell.rsp
 cl %CFLAGS% /c /Zi /Fd:bin\obj\shell.pdb src\shell\spotlight.cpp || exit /b 1
-cl %CFLAGS% /MP /FS /Zi /Fd:bin\obj\shell.pdb %SHELL_SRCS% bin\obj\spotlight.obj bin\obj\context_menu.obj %RES%\TejOSShell.res /Fe:bin\TejOSShell.exe %LFLAGS% version.lib wlanapi.lib powrprof.lib propsys.lib windowscodecs.lib d3d11.lib dxgi.lib dcomp.lib dxguid.lib /DEBUG /OPT:REF /OPT:ICF /PDB:bin\obj\TejOSShell.pdb /PDBALTPATH:%%_PDB%% || exit /b 1
+cl %CFLAGS% /MP /FS /Zi /Fd:bin\obj\shell.pdb @bin\obj\shell.rsp bin\obj\spotlight.obj bin\obj\context_menu.obj %RES%\TejOSShell.res /Fe:bin\TejOSShell.exe %LFLAGS% version.lib wlanapi.lib powrprof.lib propsys.lib windowscodecs.lib d3d11.lib dxgi.lib dcomp.lib dxguid.lib /DEBUG /OPT:REF /OPT:ICF /PDB:bin\obj\TejOSShell.pdb /PDBALTPATH:%%_PDB%% || exit /b 1
 call :setup || exit /b 1
 exit /b 0
 
