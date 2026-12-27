@@ -61,7 +61,7 @@ namespace {
 const UINT WM_IL_FRAME = WM_APP + 1, WM_IL_MEDIA = WM_APP + 2, WM_IL_CAPS = WM_APP + 3, WM_IL_PRIV = WM_APP + 4, WM_IL_DOWN = WM_APP + 5, WM_IL_BRI = WM_APP + 6;
 const UINT_PTR TM_HOVER = 1, TM_LEAVE = 2, TM_PEEK = 3, TM_HUD = 4, TM_EQ = 5, TM_PAUSE = 6, TM_GONE = 7, TM_TICK = 8, TM_STATS = 9, TM_CAPS = 10, TM_OLA = 11,
                 TM_FULL = 12,  // conferência da tela cheia que ficou para depois (ilha::SetFullscreen)
-                TM_ARRASTO = 13, TM_TEMPOFF = 14;  // Ilha desligada: arrasto de arquivo até o topo (issue #40)
+                TM_ARRASTO = 13, TM_TEMPOFF = 14, TM_PET = 15;  // Ilha desligada: arrasto; Mascote animado na ilha
 // Ilha desligada (ilha=0) e "Mostrar ao arrastar arquivos" ligado (ilha_arrastar, padrão 1): enquanto o botão do mouse
 // está apertado e andando, uma faixa invisível (alfa 1) fica no lugar do notch. Com o mouse capturado por quem arrasta ela
 // não pega clique nenhum; um arquivo arrastado até ela liga a Ilha por um tempo (g_temp), já aberta na Estante, e ela
@@ -164,6 +164,150 @@ bool g_mThread;
 Media g_m;
 unsigned g_artGenUi = ~0u;
 ID2D1Bitmap* g_art;
+
+bool g_petOn = false;
+int g_petTipo = 0;   // 0=gato, 1=cachorro, 2=coelho, 3=raposa, 4=urso
+int g_petAces = 0;   // 0=nenhum, 1=fones, 2=oculos, 3=coroa, 4=cachecol
+double g_petT0 = 0;
+
+void DrawMascot(ID2D1DeviceContext* dc, ID2D1SolidColorBrush* br, float cx, float cy, float r) {
+    if (!g_petOn || r < 3.f) return;
+    double s = (anim::Now() - g_petT0) / 1000.0;
+    // breathing / music bobbing
+    float bobRate = (g_m.has && g_m.playing) ? 5.2f : 1.7f;
+    float bobAmp  = (g_m.has && g_m.playing) ? r * 0.14f : r * 0.06f;
+    cy += (float)std::sin(s * bobRate) * bobAmp;
+
+    // periodic blink every ~3.4 s for 180 ms
+    double blinkPhase = std::fmod(s, 3.4);
+    bool blink = blinkPhase > 3.22;
+    bool happy = g_m.has && g_m.playing && (std::fmod(s, 7.0) > 4.2);
+    // occasional ear twitch every ~5.8 s
+    double twPhase = std::fmod(s, 5.8);
+    float twitch = (twPhase > 5.45 && twPhase < 5.65) ? (float)std::sin((twPhase - 5.45) * 31.4) * r * 0.18f : 0.f;
+
+    // species palette
+    D2D1_COLOR_F fur = D2D1::ColorF(0.95f, 0.95f, 0.97f, 1.f);
+    D2D1_COLOR_F inner = D2D1::ColorF(1.0f, 0.62f, 0.72f, 0.9f);
+    if (g_petTipo == 1) { fur = D2D1::ColorF(0.86f, 0.68f, 0.46f, 1.f); inner = D2D1::ColorF(0.55f, 0.36f, 0.22f, 1.f); }      // cachorro
+    else if (g_petTipo == 2) { fur = D2D1::ColorF(0.96f, 0.94f, 0.98f, 1.f); inner = D2D1::ColorF(1.0f, 0.66f, 0.78f, 0.9f); } // coelho
+    else if (g_petTipo == 3) { fur = D2D1::ColorF(0.96f, 0.50f, 0.20f, 1.f); inner = D2D1::ColorF(0.98f, 0.94f, 0.88f, 1.f); } // raposa
+    else if (g_petTipo == 4) { fur = D2D1::ColorF(0.62f, 0.44f, 0.30f, 1.f); inner = D2D1::ColorF(0.86f, 0.72f, 0.56f, 1.f); } // urso
+
+    // ears behind head
+    auto triEar = [&](float x0, float y0, float x1, float y1, float x2, float y2, D2D1_COLOR_F col) {
+        ID2D1PathGeometry* pg = nullptr;
+        ID2D1Factory* fac = nullptr;
+        dc->GetFactory(&fac);
+        if (!fac || FAILED(fac->CreatePathGeometry(&pg)) || !pg) return;
+        ID2D1GeometrySink* sk = nullptr;
+        if (SUCCEEDED(pg->Open(&sk)) && sk) {
+            sk->BeginFigure({ x0, y0 }, D2D1_FIGURE_BEGIN_FILLED);
+            sk->AddLine({ x1, y1 });
+            sk->AddLine({ x2, y2 });
+            sk->EndFigure(D2D1_FIGURE_END_CLOSED);
+            sk->Close(); sk->Release();
+            br->SetColor(col);
+            dc->FillGeometry(pg, br);
+        }
+        pg->Release();
+    };
+
+    if (g_petTipo == 0 || g_petTipo == 3) {  // gato / raposa pointed ears
+        triEar(cx - r * 0.88f, cy - r * 0.25f, cx - r * 0.68f + twitch, cy - r * 1.28f, cx - r * 0.16f, cy - r * 0.72f, fur);
+        triEar(cx + r * 0.88f, cy - r * 0.25f, cx + r * 0.68f - twitch, cy - r * 1.28f, cx + r * 0.16f, cy - r * 0.72f, fur);
+        triEar(cx - r * 0.70f, cy - r * 0.42f, cx - r * 0.60f + twitch * 0.7f, cy - r * 1.02f, cx - r * 0.30f, cy - r * 0.66f, g_petTipo == 3 ? D2D1::ColorF(0.22f, 0.15f, 0.12f, 1.f) : inner);
+        triEar(cx + r * 0.70f, cy - r * 0.42f, cx + r * 0.60f - twitch * 0.7f, cy - r * 1.02f, cx + r * 0.30f, cy - r * 0.66f, g_petTipo == 3 ? D2D1::ColorF(0.22f, 0.15f, 0.12f, 1.f) : inner);
+    } else if (g_petTipo == 1) {  // cachorro floppy ears
+        br->SetColor(inner);
+        dc->FillEllipse(D2D1::Ellipse({ cx - r * 0.90f, cy + r * 0.10f + twitch * 0.5f }, r * 0.32f, r * 0.62f), br);
+        dc->FillEllipse(D2D1::Ellipse({ cx + r * 0.90f, cy + r * 0.10f - twitch * 0.5f }, r * 0.32f, r * 0.62f), br);
+    } else if (g_petTipo == 2) {  // coelho tall ears
+        br->SetColor(fur);
+        dc->FillEllipse(D2D1::Ellipse({ cx - r * 0.42f, cy - r * 1.15f }, r * 0.25f, r * 0.62f), br);
+        dc->FillEllipse(D2D1::Ellipse({ cx + r * 0.42f, cy - r * 1.15f }, r * 0.25f, r * 0.62f), br);
+        br->SetColor(inner);
+        dc->FillEllipse(D2D1::Ellipse({ cx - r * 0.42f, cy - r * 1.12f }, r * 0.12f, r * 0.40f), br);
+        dc->FillEllipse(D2D1::Ellipse({ cx + r * 0.42f, cy - r * 1.12f }, r * 0.12f, r * 0.40f), br);
+    } else {  // urso round ears
+        br->SetColor(fur);
+        dc->FillEllipse(D2D1::Ellipse({ cx - r * 0.72f, cy - r * 0.72f }, r * 0.34f, r * 0.34f), br);
+        dc->FillEllipse(D2D1::Ellipse({ cx + r * 0.72f, cy - r * 0.72f }, r * 0.34f, r * 0.34f), br);
+        br->SetColor(inner);
+        dc->FillEllipse(D2D1::Ellipse({ cx - r * 0.72f, cy - r * 0.72f }, r * 0.18f, r * 0.18f), br);
+        dc->FillEllipse(D2D1::Ellipse({ cx + r * 0.72f, cy - r * 0.72f }, r * 0.18f, r * 0.18f), br);
+    }
+
+    // head
+    br->SetColor(fur);
+    dc->FillEllipse(D2D1::Ellipse({ cx, cy }, r * 0.96f, r * 0.80f), br);
+
+    // snout/muzzle for dog/fox/bear
+    if (g_petTipo == 1 || g_petTipo == 3 || g_petTipo == 4) {
+        br->SetColor(D2D1::ColorF(0.98f, 0.95f, 0.90f, 0.95f));
+        dc->FillEllipse(D2D1::Ellipse({ cx, cy + r * 0.24f }, r * 0.40f, r * 0.28f), br);
+    }
+
+    // eyes
+    D2D1_COLOR_F darkEye = D2D1::ColorF(0.10f, 0.10f, 0.14f, 1.f);
+    br->SetColor(darkEye);
+    if (blink || happy) {
+        float ex = r * 0.36f, ey = cy - r * 0.04f;
+        float wy = happy ? -r * 0.10f : 0.f;
+        dc->DrawLine({ cx - ex - r * 0.14f, ey }, { cx - ex, ey + wy }, br, std::max(1.f, r * 0.13f));
+        dc->DrawLine({ cx - ex, ey + wy }, { cx - ex + r * 0.14f, ey }, br, std::max(1.f, r * 0.13f));
+        dc->DrawLine({ cx + ex - r * 0.14f, ey }, { cx + ex, ey + wy }, br, std::max(1.f, r * 0.13f));
+        dc->DrawLine({ cx + ex, ey + wy }, { cx + ex + r * 0.14f, ey }, br, std::max(1.f, r * 0.13f));
+    } else {
+        dc->FillEllipse(D2D1::Ellipse({ cx - r * 0.36f, cy - r * 0.04f }, r * 0.15f, r * 0.18f), br);
+        dc->FillEllipse(D2D1::Ellipse({ cx + r * 0.36f, cy - r * 0.04f }, r * 0.15f, r * 0.18f), br);
+        br->SetColor(D2D1::ColorF(1, 1, 1, 0.9f));
+        dc->FillEllipse(D2D1::Ellipse({ cx - r * 0.40f, cy - r * 0.10f }, r * 0.055f, r * 0.055f), br);
+        dc->FillEllipse(D2D1::Ellipse({ cx + r * 0.32f, cy - r * 0.10f }, r * 0.055f, r * 0.055f), br);
+    }
+
+    // nose + cat whiskers
+    br->SetColor(g_petTipo == 0 || g_petTipo == 2 ? D2D1::ColorF(1.0f, 0.56f, 0.68f, 1.f) : darkEye);
+    dc->FillEllipse(D2D1::Ellipse({ cx, cy + r * 0.20f }, r * 0.13f, r * 0.09f), br);
+    if (g_petTipo == 0) {
+        br->SetColor(D2D1::ColorF(0.65f, 0.65f, 0.72f, 0.85f));
+        float sw = std::max(0.7f, r * 0.06f);
+        dc->DrawLine({ cx - r * 0.55f, cy + r * 0.18f }, { cx - r * 1.10f, cy + r * 0.10f }, br, sw);
+        dc->DrawLine({ cx - r * 0.55f, cy + r * 0.30f }, { cx - r * 1.08f, cy + r * 0.34f }, br, sw);
+        dc->DrawLine({ cx + r * 0.55f, cy + r * 0.18f }, { cx + r * 1.10f, cy + r * 0.10f }, br, sw);
+        dc->DrawLine({ cx + r * 0.55f, cy + r * 0.30f }, { cx + r * 1.08f, cy + r * 0.34f }, br, sw);
+    }
+
+    // accessories
+    if (g_petAces == 1) {  // fones (headphones)
+        D2D1_COLOR_F band = D2D1::ColorF(0.18f, 0.62f, 1.0f, 1.f);
+        br->SetColor(band);
+        // top band arc via two crisp angled strokes over head
+        float sw = std::max(1.2f, r * 0.16f);
+        dc->DrawLine({ cx - r * 0.94f, cy - r * 0.12f }, { cx - r * 0.68f, cy - r * 0.86f }, br, sw);
+        dc->DrawLine({ cx - r * 0.68f, cy - r * 0.86f }, { cx + r * 0.68f, cy - r * 0.86f }, br, sw);
+        dc->DrawLine({ cx + r * 0.68f, cy - r * 0.86f }, { cx + r * 0.94f, cy - r * 0.12f }, br, sw);
+        // earcups
+        br->SetColor(D2D1::ColorF(0.14f, 0.14f, 0.18f, 1.f));
+        dc->FillRoundedRectangle(D2D1::RoundedRect(D2D1::RectF(cx - r * 1.24f, cy - r * 0.36f, cx - r * 0.82f, cy + r * 0.34f), r * 0.18f, r * 0.18f), br);
+        dc->FillRoundedRectangle(D2D1::RoundedRect(D2D1::RectF(cx + r * 0.82f, cy - r * 0.36f, cx + r * 1.24f, cy + r * 0.34f), r * 0.18f, r * 0.18f), br);
+        br->SetColor(band);
+        dc->FillRoundedRectangle(D2D1::RoundedRect(D2D1::RectF(cx - r * 1.18f, cy - r * 0.24f, cx - r * 0.94f, cy + r * 0.22f), r * 0.12f, r * 0.12f), br);
+        dc->FillRoundedRectangle(D2D1::RoundedRect(D2D1::RectF(cx + r * 0.94f, cy - r * 0.24f, cx + r * 1.18f, cy + r * 0.22f), r * 0.12f, r * 0.12f), br);
+    } else if (g_petAces == 2) {  // oculos
+        br->SetColor(D2D1::ColorF(0.08f, 0.08f, 0.10f, 0.95f));
+        dc->FillRoundedRectangle(D2D1::RoundedRect(D2D1::RectF(cx - r * 0.66f, cy - r * 0.24f, cx - r * 0.08f, cy + r * 0.14f), r * 0.12f, r * 0.12f), br);
+        dc->FillRoundedRectangle(D2D1::RoundedRect(D2D1::RectF(cx + r * 0.08f, cy - r * 0.24f, cx + r * 0.66f, cy + r * 0.14f), r * 0.12f, r * 0.12f), br);
+        dc->DrawLine({ cx - r * 0.08f, cy - r * 0.08f }, { cx + r * 0.08f, cy - r * 0.08f }, br, std::max(1.f, r * 0.10f));
+    } else if (g_petAces == 3) {  // coroa
+        triEar(cx - r * 0.44f, cy - r * 0.72f, cx - r * 0.44f, cy - r * 1.24f, cx - r * 0.12f, cy - r * 0.92f, D2D1::ColorF(1.0f, 0.80f, 0.15f, 1.f));
+        triEar(cx - r * 0.20f, cy - r * 0.72f, cx, cy - r * 1.32f, cx + r * 0.20f, cy - r * 0.72f, D2D1::ColorF(1.0f, 0.84f, 0.20f, 1.f));
+        triEar(cx + r * 0.12f, cy - r * 0.92f, cx + r * 0.44f, cy - r * 1.24f, cx + r * 0.44f, cy - r * 0.72f, D2D1::ColorF(1.0f, 0.80f, 0.15f, 1.f));
+    } else if (g_petAces == 4) {  // cachecol
+        br->SetColor(D2D1::ColorF(0.95f, 0.28f, 0.30f, 1.f));
+        dc->FillRoundedRectangle(D2D1::RoundedRect(D2D1::RectF(cx - r * 0.62f, cy + r * 0.56f, cx + r * 0.62f, cy + r * 0.86f), r * 0.14f, r * 0.14f), br);
+    }
+}
 
 // ---- barrinhas
 IAudioMeterInformation* g_meter;
@@ -344,10 +488,10 @@ void MediaThread() {
         bool rebind; std::vector<Cmd> cmds;
         {
             std::unique_lock<std::mutex> l(g_mmx);
-            // nada tocando: olha de novo a cada 2 s (outro app pode ter começado a tocar sem virar a sessão "atual")
+            // Nunca dorme para sempre: mesmo tocando, confere a cada 3 s se outra sessão assumiu ou se a atual travou
             if (g_md.playing) {
                 if (retrySoon) { retrySoon = false; g_mcv.wait_for(l, std::chrono::milliseconds(700), [] { return g_mWake; }); }
-                else g_mcv.wait(l, [] { return g_mWake; });
+                else if (!g_mcv.wait_for(l, std::chrono::seconds(3), [] { return g_mWake; })) g_mRebind = true;
             }
             else if (!g_mcv.wait_for(l, std::chrono::seconds(2), [] { return g_mWake; })) g_mRebind = true;
             g_mWake = false; rebind = g_mRebind; g_mRebind = false; cmds.swap(g_cmds);
@@ -356,7 +500,7 @@ void MediaThread() {
         try {
             if (rebind) {
                 auto pick = PickSession(mgr);
-                bool same = pick && ses && pick.SourceAppUserModelId() == ses.SourceAppUserModelId();
+                bool same = pick && ses && winrt::get_abi(pick) == winrt::get_abi(ses);
                 if (!same && ses) {
                     try { ses.MediaPropertiesChanged(tProp); ses.PlaybackInfoChanged(tPlay); ses.TimelinePropertiesChanged(tTime); } catch (...) {}
                 }
@@ -461,8 +605,14 @@ void MediaThread() {
                 g_md.has = g_md.playing = false;
             }
         } catch (...) {
+            if (ses) {
+                try { ses.MediaPropertiesChanged(tProp); ses.PlaybackInfoChanged(tPlay); ses.TimelinePropertiesChanged(tTime); } catch (...) {}
+                ses = nullptr;
+            }
+            lastKey.clear();
             std::lock_guard<std::mutex> l(g_mmx);
             g_md.has = g_md.playing = false;
+            g_mRebind = true;  // próxima volta procura a sessão viva imediatamente
         }
         if (g_wnd) PostMessageW(g_wnd, WM_IL_MEDIA, 0, 0);
     }
@@ -1026,6 +1176,9 @@ void UpdateTimers() {
         if (g_st.cpu.empty() && !g_lastKern) SampleStats();
         SetTimer(g_wnd, TM_STATS, 1000, nullptr);
     } else KillTimer(g_wnd, TM_STATS);
+    bool petAnim = g_petOn && g_shown && !g_full && (g_mode == M_IDLE || g_mode == M_MEDIA);
+    if (petAnim) SetTimer(g_wnd, TM_PET, leve::Ativo() ? 250 : 150, nullptr);
+    else KillTimer(g_wnd, TM_PET);
 }
 
 void Place() {
@@ -1594,6 +1747,7 @@ void DrawContent(ID2D1DeviceContext* dc, ID2D1SolidColorBrush* br, Mode m, doubl
     D2D1_RECT_F closedBox = D2D1::RectF(b.left, b.top, b.right - (Notch() ? 2 : 0), b.top + closedH);
     switch (m) {
     case M_IDLE:
+        if (g_petOn) DrawMascot(dc, br, (closedBox.left + closedBox.right) * 0.5f, cy + 1.0f, std::min(7.5f, closedH * 0.31f));
         DrawPrivDot(dc, br, closedBox);
         break;
     case M_MEDIA:
@@ -1603,6 +1757,10 @@ void DrawContent(ID2D1DeviceContext* dc, ID2D1SolidColorBrush* br, Mode m, doubl
             Ring(dc, br, { wingL + 8, cy }, 8, g_tTotal > 0 ? (float)(TimerLeft() / g_tTotal) : 0, 1.6f);
             if (g_tPaused) Sym(dc, br, L"pause.fill", D2D1::RectF(wingL + 5, cy - 3.5f, wingL + 11, cy + 3.5f), GRAY);
             else Sym(dc, br, L"timer", D2D1::RectF(wingL + 3, cy - 5, wingL + 13, cy + 5), ORANGE);
+        }
+        if (g_petOn && m == M_MEDIA) {
+            float pr = std::min(6.8f, closedH * 0.28f);
+            DrawMascot(dc, br, (wingL + 16 + (g_tRun ? wingR - 60 : wingR - 18)) * 0.5f, cy + 1.0f, pr);
         }
         if (g_tRun) Text(dc, br, Clock(TimerLeft() / 1000), g_tfWingR, D2D1::RectF(wingR - 60, cy - 8, wingR, cy + 8), g_tPaused ? GRAY : ORANGE);
         else DrawBars(dc, br, D2D1::RectF(wingR - 18, cy - 6, wingR, cy + 6));
@@ -2205,6 +2363,7 @@ LRESULT CALLBACK Proc(HWND h, UINT m, WPARAM w, LPARAM l) {
         case TM_PAUSE: KillTimer(h, TM_PAUSE); g_pauseHold = false; Update(); break;
         case TM_GONE: KillTimer(h, TM_GONE); PostMessageW(h, WM_IL_MEDIA, 1, 0); break;  // w = 1: aplica mesmo sem mídia
         case TM_STATS: SampleStats(); if (!g_running) Paint(); break;
+        case TM_PET: if (g_petOn && !g_running && (g_mode == M_IDLE || g_mode == M_MEDIA)) Paint(); break;
         case TM_OLA: {  // o "olá" ao ligar: uma vez por sessão do Windows (o Shell reiniciando não repete)
             KillTimer(h, TM_OLA);
             if (!g_on || shell::Setting(L"ilha_ola", L"1") == L"0" || GlobalFindAtomW(L"TejOS.IlhaOla")) break;
@@ -2421,6 +2580,14 @@ void ilha::Reload() {
     g_copyOn = shell::Setting(L"ilha_copiado", L"1") != L"0";
     g_hoverOpen = shell::Setting(L"ilha_passar", L"1") != L"0";
     g_letraOn = shell::Setting(L"ilha_letra", L"0") == L"1";  // desligada até a pessoa pedir (a busca usa a internet)
+    g_petOn = shell::Setting(L"ilha_mascote", L"0") == L"1";
+    {
+        std::wstring pt = shell::Setting(L"ilha_mascote_tipo", L"gato");
+        g_petTipo = pt == L"cachorro" ? 1 : pt == L"coelho" ? 2 : pt == L"raposa" ? 3 : pt == L"urso" ? 4 : 0;
+        std::wstring pa = shell::Setting(L"ilha_mascote_acessorio", L"nenhum");
+        g_petAces = pa == L"fones" ? 1 : pa == L"oculos" ? 2 : pa == L"coroa" ? 3 : pa == L"cachecol" ? 4 : 0;
+        if (!g_petT0) g_petT0 = anim::Now();
+    }
     bool wasGlass = UseGlass();
     g_glassOn = shell::Setting(L"ilha_vidro", L"0") == L"1";
     std::wstring gc = shell::Setting(L"ilha_cor", L"auto");

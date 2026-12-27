@@ -1839,6 +1839,18 @@ Page IlhaDinamica() {
         ilha.push_back(Toggle(L"Mostrar o volume na ilha", on(L"ilha_volume", L"1"), set(L"ilha_volume")));
         ilha.push_back(Toggle(L"Avisar “Copiado” ao copiar", on(L"ilha_copiado", L"1"), set(L"ilha_copiado"),
                               L"Um aviso rápido na ilha quando você copia um texto, uma imagem ou arquivos."));
+        ilha.push_back(Toggle(L"Mascote na ilha", on(L"ilha_mascote", L"0"), set(L"ilha_mascote"),
+                              L"Mostra um bichinho animado (pisca, mexe as orelhas e acompanha a música) no topo da tela."));
+        if (Setting(L"ilha_mascote", L"0") == L"1") {
+            static const wchar_t* tipos[] = { L"gato", L"cachorro", L"coelho", L"raposa", L"urso" };
+            ilha.push_back(Popup(L"Animal", { L"Gato", L"Cachorro", L"Coelho", L"Raposa", L"Urso" },
+                                 [] { std::wstring v = Setting(L"ilha_mascote_tipo", L"gato"); for (int i = 0; i < 5; i++) if (v == tipos[i]) return i; return 0; },
+                                 [](int i) { SetSetting(L"ilha_mascote_tipo", tipos[std::clamp(i, 0, 4)]); }));
+            static const wchar_t* acess[] = { L"nenhum", L"fones", L"oculos", L"coroa", L"cachecol" };
+            ilha.push_back(Popup(L"Acessório", { L"Nenhum", L"Fones de ouvido", L"Óculos", L"Coroa", L"Cachecol" },
+                                 [] { std::wstring v = Setting(L"ilha_mascote_acessorio", L"nenhum"); for (int i = 0; i < 5; i++) if (v == acess[i]) return i; return 0; },
+                                 [](int i) { SetSetting(L"ilha_mascote_acessorio", acess[std::clamp(i, 0, 4)]); }));
+        }
     }
     // issue #40: com a ilha desligada (ou no estilo "Só quando houver algo"), aparece na Estante ao arrastar um arquivo até o topo
     if (Setting(L"ilha", L"0") != L"1" || Setting(L"ilha_estilo", L"notch") == L"notificacao")
