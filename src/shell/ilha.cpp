@@ -2635,11 +2635,26 @@ namespace {
 // que ela não seja a janela da frente. Pula as nossas janelas, as escondidas/"cloaked", as transparentes ao clique e os
 // avisos pequenos (dicas, OSD de volume) que passam por cima do vídeo.
 bool FullOnPrimary() {
-    QUERY_USER_NOTIFICATION_STATE q{};
-    if (SUCCEEDED(SHQueryUserNotificationState(&q)) && (q == QUNS_RUNNING_D3D_FULL_SCREEN || q == QUNS_PRESENTATION_MODE)) return true;
     MONITORINFO mi{ sizeof(mi) };
     if (!GetMonitorInfoW(MonitorFromPoint({ 0, 0 }, MONITOR_DEFAULTTOPRIMARY), &mi)) return false;
     const RECT& m = mi.rcMonitor;
+    QUERY_USER_NOTIFICATION_STATE q{};
+    if (SUCCEEDED(SHQueryUserNotificationState(&q)) && q == QUNS_PRESENTATION_MODE) return true;
+    // QUNS_RUNNING_D3D_FULL_SCREEN dispara com SequoiaMesa/Lively Wallpaper mesmo sem nenhum app em tela cheia;
+    // só confiamos nele se a janela em foco realmente for de outro app e cobrir o monitor principal inteiro.
+    if (q == QUNS_RUNNING_D3D_FULL_SCREEN) {
+        if (HWND fg = GetForegroundWindow()) {
+            if (!shell::Nossa(fg)) {
+                wchar_t fcls[64] = {}; GetClassNameW(fg, fcls, 64);
+                RECT fr{};
+                LONG fst = GetWindowLongW(fg, GWL_STYLE);
+                if (!mesa::IsDeskClass(fcls) && GetWindowRect(fg, &fr) &&
+                    fr.left <= m.left && fr.top <= m.top && fr.right >= m.right && fr.bottom >= m.bottom &&
+                    !(IsZoomed(fg) && (fst & WS_CAPTION) == WS_CAPTION))
+                    return true;
+            }
+        }
+    }
     const LONG monArea = (m.right - m.left) * (m.bottom - m.top);
     for (HWND h = GetTopWindow(nullptr); h; h = GetWindow(h, GW_HWNDNEXT)) {
         if (!IsWindowVisible(h) || IsIconic(h) || shell::Nossa(h)) continue;
