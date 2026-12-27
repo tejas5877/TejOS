@@ -1,26 +1,24 @@
 <div align="center">
 
-<img src="docs/logo-256.png" alt="WacOS logo" width="128" height="128">
+<img src="docs/logo-256.png" alt="TejOS logo" width="128" height="128">
 
-# WacOS
+# TejOS
 
 **macOS on top of Windows 11: menu bar, Dock, Finder, Spotlight, Control Center and Liquid Glass, in native C++.**
 
-[![Stars](https://img.shields.io/github/stars/tejas5877/WacOS?style=flat&logo=github&label=Stars)](https://github.com/tejas5877/WacOS/stargazers)
-[![Forks](https://img.shields.io/github/forks/tejas5877/WacOS?style=flat&logo=github&label=Forks)](https://github.com/tejas5877/WacOS/network/members)
-[![Downloads](https://img.shields.io/github/downloads/tejas5877/WacOS/total?style=flat&label=Downloads&color=brightgreen)](https://github.com/tejas5877/WacOS/releases)
-[![Latest release](https://img.shields.io/github/v/release/tejas5877/WacOS?style=flat&label=Release)](https://github.com/tejas5877/WacOS/releases/latest)
-[![Build](https://img.shields.io/github/actions/workflow/status/tejas5877/WacOS/build.yml?branch=main&style=flat&label=Build)](https://github.com/tejas5877/WacOS/actions/workflows/build.yml)
+[![Stars](https://img.shields.io/github/stars/tejas5877/TejOS?style=flat&logo=github&label=Stars)](https://github.com/tejas5877/TejOS/stargazers)
+[![Forks](https://img.shields.io/github/forks/tejas5877/TejOS?style=flat&logo=github&label=Forks)](https://github.com/tejas5877/TejOS/network/members)
+[![Downloads](https://img.shields.io/github/downloads/tejas5877/TejOS/total?style=flat&label=Downloads&color=brightgreen)](https://github.com/tejas5877/TejOS/releases)
+[![Latest release](https://img.shields.io/github/v/release/tejas5877/TejOS?style=flat&label=Release)](https://github.com/tejas5877/TejOS/releases/latest)
+[![Build](https://img.shields.io/github/actions/workflow/status/tejas5877/TejOS/build.yml?branch=main&style=flat&label=Build)](https://github.com/tejas5877/TejOS/actions/workflows/build.yml)
 ![Windows 11](https://img.shields.io/badge/Windows-11-0078D4?style=flat&logo=windows11&logoColor=white)
 ![C++](https://img.shields.io/badge/C%2B%2B-native-00599C?style=flat&logo=cplusplus&logoColor=white)
 
-[![Download WacOS](https://img.shields.io/badge/DOWNLOAD-WacOS_for_Windows_11-0A84FF?style=for-the-badge&logo=windows11&logoColor=white)](https://github.com/tejas5877/WacOS/releases/latest)
-[![Join the WacOS Discord](https://img.shields.io/badge/DISCORD-Join_us-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/bDVydgSKPv)
-[![Buy me a coffee](https://img.shields.io/badge/BUY_ME_A_COFFEE-renzyx-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/renzyx)
+[![Download TejOS](https://img.shields.io/badge/DOWNLOAD-TejOS_for_Windows_11-0A84FF?style=for-the-badge&logo=windows11&logoColor=white)](https://github.com/tejas5877/TejOS/releases/latest)
 
 </div>
 
-WacOS runs on top of Windows (same kernel, drivers and apps) and replaces what you see and touch: the menu bar,
+TejOS runs on top of Windows (same kernel, drivers and apps) and replaces what you see and touch: the menu bar,
 the Dock, Finder, Spotlight, Control Center, Notification Center, Mission Control, Launchpad, window title bars and a
 set of built-in apps. Pick the new macOS 27 **Golden Gate** look, the macOS Tahoe look with Liquid Glass, the
 macOS Sequoia look, or the classic **Mac OS X Leopard** (2007) Aqua look.
@@ -42,7 +40,7 @@ Four themes, in System Settings > Appearance > Theme. Switching themes never cha
 The newest look, matched to Apple's macOS 27 screenshots: frosted Liquid Glass on windows, menus and the Dock,
 unified toolbars, the macOS 27 icons and the Golden Gate wallpaper.
 
-![WacOS desktop in the macOS 27 Golden Gate theme](docs/screenshots/golden-gate-desktop.png)
+![TejOS desktop in the macOS 27 Golden Gate theme](docs/screenshots/golden-gate-desktop.png)
 
 | | |
 |---|---|
@@ -73,7 +71,7 @@ Real glass over whatever is behind it, live: refraction, chromatic aberration an
 
 The macOS 26 look: clear Liquid Glass with real refraction and chromatic aberration.
 
-![WacOS desktop in the Tahoe theme](docs/screenshots/desktop.png)
+![TejOS desktop in the Tahoe theme](docs/screenshots/desktop.png)
 
 | | |
 |---|---|
@@ -87,7 +85,7 @@ The macOS 26 look: clear Liquid Glass with real refraction and chromatic aberrat
 
 The same shell with the macOS 15 look (System Settings > Appearance > Theme).
 
-![WacOS desktop in the Sequoia theme](docs/screenshots/sequoia-desktop.png)
+![TejOS desktop in the Sequoia theme](docs/screenshots/sequoia-desktop.png)
 
 | | |
 |---|---|
@@ -142,7 +140,7 @@ themes).
 - **Dynamic Island** (optional, System Settings > Control Center): music, timers, notifications and volume in a pill
   or a **notch** at the top of the screen, plus a **clipboard history** with your last 20 copies (text and files),
   kept across restarts and encrypted for your Windows user.
-- **Game Mode** like macOS: when a game comes to the front, WacOS turns off what costs the most (real glass, mouse
+- **Game Mode** like macOS: when a game comes to the front, TejOS turns off what costs the most (real glass, mouse
   effects, Hot Corners, file indexing) until the game quits. Game launchers (Riot Client, EA app, Ubisoft Connect,
   Battle.net and others) don't count as games. System Settings > Energy.
 - **Launchpad**: hide any app (right-click > Hide from Launchpad), or all of Windows' system tools at once.
@@ -156,14 +154,14 @@ themes).
 
 ## Siri with AI
 
-New in WacOS: **Siri** that actually answers, powered by the AI you choose. The answer appears in a glass panel at
+New in TejOS: **Siri** that actually answers, powered by the AI you choose. The answer appears in a glass panel at
 the top of the screen, word by word, with the Apple Intelligence glow running around it while it thinks.
 
-<p align="center"><img src="docs/screenshots/siri-demo.gif" alt="Siri answering a question on WacOS" width="600"></p>
+<p align="center"><img src="docs/screenshots/siri-demo.gif" alt="Siri answering a question on TejOS" width="600"></p>
 
 - **Ask from anywhere:** press **Win+S**, click the Siri icon in the menu bar, or type a question in Spotlight and pick
   **Ask Siri**. Start typing after an answer to ask the next one.
-- **Talk to it:** click the microphone and speak. Dictation uses Windows' own speech recognition, in the WacOS language.
+- **Talk to it:** click the microphone and speak. Dictation uses Windows' own speech recognition, in the TejOS language.
 - **Your AI, your key:** Google Gemini, OpenAI, Anthropic Claude, Groq, OpenRouter, Mistral, DeepSeek or xAI Grok with
   your own API key. The model list comes from the service, so new models show up with **Refresh**.
 - **Fully local, if you want:** Ollama or LM Studio running a model on your PC, with nothing leaving it.
@@ -172,7 +170,7 @@ the top of the screen, word by word, with the Apple Intelligence glow running ar
 - **Writing Tools in Notes** use the same AI to proofread, rewrite or summarize your text, pull out key points, or
   turn it into a list or a table.
 
-**Privacy:** WacOS has no server. Your question goes straight from your PC to the service you picked (or stays on
+**Privacy:** TejOS has no server. Your question goes straight from your PC to the service you picked (or stays on
 your PC with a local model). Your key is encrypted with Windows (DPAPI) for your user only, and it's never written to
 the settings file or the log.
 
@@ -181,42 +179,42 @@ Gemini and Groq have free plans that are enough to get started.
 
 ## Install
 
-1. Download the `WacOS-<date>.zip` from the [latest release](https://github.com/tejas5877/WacOS/releases/latest).
-2. Extract it anywhere and open **`WacOSSetup.exe`**: one app that installs, updates, changes and uninstalls WacOS,
+1. Download the `TejOS-<date>.zip` from the [latest release](https://github.com/tejas5877/TejOS/releases/latest).
+2. Extract it anywhere and open **`TejOSSetup.exe`**: one app that installs, updates, changes and uninstalls TejOS,
    in the style of the macOS Installer.
 
-The release zip includes these fonts, sounds and cursors (they aren't in the repository, and `WacOSSetup.exe`
-doesn't download them). They belong to their owners and aren't covered by the WacOS license (see [License](#license)):
+The release zip includes these fonts, sounds and cursors (they aren't in the repository, and `TejOSSetup.exe`
+doesn't download them). They belong to their owners and aren't covered by the TejOS license (see [License](#license)):
 
 - **SF Pro and SF Mono**, Apple's fonts (`fontes` folder; [Apple's license](https://developer.apple.com/fonts/) applies).
   Installing them is optional.
-- **macOS alert and interface sounds**, Apple's (`sons` folder). They are copied along with WacOS.
+- **macOS alert and interface sounds**, Apple's (`sons` folder). They are copied along with TejOS.
 - **macOS Tahoe cursor** by [jimmyxd2 on DeviantArt](https://www.deviantart.com/jimmyxd2/art/1208233550) (`cursor` folder).
-  Optional, and only offered with the full WacOS.
+  Optional, and only offered with the full TejOS.
 - **Mac OS X cursor**, from a pack by RaZcaL inSIDe that credits Apple as the probable original author
-  (`cursor-leopard` folder). It is copied along with WacOS and used by the Leopard theme.
+  (`cursor-leopard` folder). It is copied along with TejOS and used by the Leopard theme.
 
 If the fonts, alert sounds or Tahoe cursor are missing (for example, in a package you built yourself), the old
 `instalar.cmd` can offer to get them: the fonts from Apple (unpacked with 7-Zip, installed through `winget` if needed), 14 alert
 sounds from [extratone/macOSsystemsounds](https://github.com/extratone/macOSsystemsounds), and the cursor from its
 DeviantArt page, which you download yourself.
 
-WacOS installs for your user only (no administrator rights) in `%LOCALAPPDATA%\Programs\WacOS`.
+TejOS installs for your user only (no administrator rights) in `%LOCALAPPDATA%\Programs\TejOS`.
 Everything it changes is logged in `instalacao.log` there. To uninstall, use **Settings > Apps > Installed apps >
-WacOS > Uninstall** (or open `WacOSSetup.exe` again). The old `instalar.cmd` / `desinstalar.cmd` scripts are still in
+TejOS > Uninstall** (or open `TejOSSetup.exe` again). The old `instalar.cmd` / `desinstalar.cmd` scripts are still in
 the package for advanced use.
 
-- Quit WacOS: `Ctrl+Alt+Shift+F12`. Emergency exit (brings Explorer back): `Ctrl+Alt+Shift+F11`.
+- Quit TejOS: `Ctrl+Alt+Shift+F12`. Emergency exit (brings Explorer back): `Ctrl+Alt+Shift+F11`.
 
 ### Use only the apps, or only the title bars
 
-Have your own setup? `WacOSSetup.exe` asks what to install:
+Have your own setup? `TejOSSetup.exe` asks what to install:
 
-1. **Full WacOS** (menu bar, Dock, Finder...).
-2. **Only the apps you pick** (Finder, Notes, Calculator, Music, Preview...): shortcuts go to a **WacOS** folder in
+1. **Full TejOS** (menu bar, Dock, Finder...).
+2. **Only the apps you pick** (Finder, Notes, Calculator, Music, Preview...): shortcuts go to a **TejOS** folder in
    the Start menu. Each app draws its own Mac title bar, with or without the shell running.
-3. **Only the Mac title bars** on your other apps: `WacOSTitleBars.exe`, with an optional start at sign-in.
-   Turn it off with `WacOSTitleBars.exe --sair` (it also stops when the full shell starts, which takes over).
+3. **Only the Mac title bars** on your other apps: `TejOSTitleBars.exe`, with an optional start at sign-in.
+   Turn it off with `TejOSTitleBars.exe --sair` (it also stops when the full shell starts, which takes over).
 4. **Apps + title bars**.
 
 Options 2 to 4 keep the Windows taskbar, Explorer and your folders as they are, and don't add the shell's sign-in
@@ -228,8 +226,8 @@ rounded corners) should no longer leave a square frame around them.
 ## Updates
 
 New versions are published as numbered releases (`build-N`). In **System Settings > General > Software Update**,
-WacOS checks GitHub on its own, shows the installed version, the latest one and the commits you don't have yet, and
-**Update Now** opens `WacOSSetup.exe`, which downloads the new package, checks its SHA-256 against the one GitHub
+TejOS checks GitHub on its own, shows the installed version, the latest one and the commits you don't have yet, and
+**Update Now** opens `TejOSSetup.exe`, which downloads the new package, checks its SHA-256 against the one GitHub
 publishes and installs it (only programs, icons and sounds are replaced; your settings stay).
 GitHub Actions checks that every commit to `main` builds.
 
@@ -238,7 +236,7 @@ GitHub Actions checks that every commit to `main` builds.
 Fair question for anything that replaces your taskbar. You don't have to trust the author:
 
 - **Source available.** Every file is in this repository: read it, and build it yourself (see [Build](#build)).
-- **Network.** No telemetry, no accounts. These are the hosts WacOS's own code contacts:
+- **Network.** No telemetry, no accounts. These are the hosts TejOS's own code contacts:
   - `api.open-meteo.com`: the forecast. Receives the coordinates of your chosen cities (until you pick one, a city
     guessed from your Windows time zone). The shell asks at startup and every 15 minutes, even with the widget
     hidden (not in "Dock and menu bar only" mode); the Weather app does the same while it's open.
@@ -250,16 +248,16 @@ Fair question for anything that replaces your taskbar. You don't have to trust t
     you type. On by default; `spotlight_google=0` in `%APPDATA%\Shell\ajustes.txt` turns it off.
   - `api.github.com`, with `github.com` as the fallback: updates. The shell checks 90 seconds after it starts and every
     6 hours (turning off the update notification doesn't stop the check), and so do the Software Update page and
-    `WacOSSetup.exe` when you update. The check also sends the installed commit's ID, to list what changed.
+    `TejOSSetup.exe` when you update. The check also sends the installed commit's ID, to list what changed.
   - `github.com` and `release-assets.githubusercontent.com`: the package download, when you choose to update.
   - Only in the old `instalar.cmd`, for files missing from the package and only if you say yes:
     `devimages-cdn.apple.com` (fonts), `raw.githubusercontent.com` (sounds) and `winget`, which uses its own hosts
     (7-Zip, to unpack the fonts).
 
-  Links, web searches and the DeviantArt cursor page open in your browser. Run WacOS behind a firewall like
+  Links, web searches and the DeviantArt cursor page open in your browser. Run TejOS behind a firewall like
   simplewall or GlassWire and watch for yourself (the update check shows up as `powershell.exe`).
 - **What it installs.** One scheduled task to start at sign-in, with normal user rights. No services, no drivers,
-  no administrator rights. Uninstalling (Installed apps > WacOS) removes everything.
+  no administrator rights. Uninstalling (Installed apps > TejOS) removes everything.
 - **Games are left alone.** The title bar DLL never loads into games, launchers or anything with anti-cheat: it
   checks the program's folder, engine and anti-cheat files next to it, engine window classes and exclusive
   fullscreen, and even if loaded it refuses to start inside a game. Add your own exceptions in
@@ -269,11 +267,11 @@ Fair question for anything that replaces your taskbar. You don't have to trust t
   build-12 package shows [1/66 on VirusTotal](https://www.virustotal.com/gui/file/310ab4f16824500a8d77225fef66a62e499c32d6d5484a8752b119b7f24e67f3),
   a single AI-based heuristic. The install scripts are plain PowerShell you can read: no inline C#, no hidden
   windows, and the updater checks the package's SHA-256 against the one GitHub publishes. If Microsoft Defender flags it on your PC, it's a false positive that has been
-  reported to Microsoft; please [open an issue](https://github.com/tejas5877/WacOS/issues) with the threat name.
+  reported to Microsoft; please [open an issue](https://github.com/tejas5877/TejOS/issues) with the threat name.
 
 ## Testing and stability
 
-WacOS is tested on the author's PC after every change, and the [change log](docs/registro-mudancas.txt) (Portuguese)
+TejOS is tested on the author's PC after every change, and the [change log](docs/registro-mudancas.txt) (Portuguese)
 records what was changed, how it was checked and what wasn't. Some of the checks:
 
 - **Stress test** (15 to 30 minutes): test programs open, minimize and close windows non-stop while Mission Control
@@ -284,8 +282,8 @@ records what was changed, how it was checked and what wasn't. Some of the checks
 - **Animations frame by frame:** the genie and other compositor animations are recorded with Desktop Duplication
   (a normal screenshot can't see them) and checked frame by frame. That's how the "pixelated" genie was traced to
   stair-stepped slices and fixed with trapezoid slices.
-- **Title bars across updates:** the title bars load through a small fixed loader (`WacOSGancho.dll`), so updating or
-  restarting WacOS doesn't use up Windows' limited hook slots anymore; tested by swapping the title bar DLL three
+- **Title bars across updates:** the title bars load through a small fixed loader (`TejOSGancho.dll`), so updating or
+  restarting TejOS doesn't use up Windows' limited hook slots anymore; tested by swapping the title bar DLL three
   times in one sign-in.
 - **Freeze hunting:** a sentinel thread writes the stack of any interface stall of 1 second or more to `shell.log`,
   and the shell and the title bar DLL never wait for the disk, the Registry or another process on a window's
@@ -300,11 +298,11 @@ first install of build-18 or later needs one sign-out so the new title bar loade
 
 - **Dynamic Island**: more activities (inspired by [Atoll](https://github.com/Ebullioscopic/Atoll); no code copied).
 - **Signed releases**, so antivirus heuristics stop flagging the installer scripts.
-- Your idea? [Open an issue](https://github.com/tejas5877/WacOS/issues).
+- Your idea? [Open an issue](https://github.com/tejas5877/TejOS/issues).
 
 ## Support the project
 
-WacOS is free and made in my spare time. If you like it, a coffee helps a lot and keeps the updates coming ☕
+TejOS is built as a personal continuation by `tejas5877`, based on upstream [WacOS](https://github.com/renzyxx/WacOS) (`renzyxx`).
 
 <a href="https://buymeacoffee.com/renzyx"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="50"></a>
 
@@ -316,12 +314,12 @@ Requires Visual Studio 2022 (or Build Tools 2022) with the C++ workload.
 
 ```
 build.cmd            everything
-build.cmd shell      the shell only (WacOSShell.exe: menu bar, Dock, Spotlight...)
+build.cmd shell      the shell only (TejOSShell.exe: menu bar, Dock, Spotlight...)
 build.cmd finder     Finder only
-build.cmd janelas    Mac title bars for other apps (WacOSWindow.dll and its fixed loader WacOSGancho.dll,
-                     32 and 64 bit, and WacOSTitleBars.exe)
-build.cmd titulos    WacOSTitleBars.exe only (the title bars without the shell)
-tools\empacotar.ps1  the installer package (dist\WacOS-<date>.zip)
+build.cmd janelas    Mac title bars for other apps (TejOSWindow.dll and its fixed loader TejOSGancho.dll,
+                     32 and 64 bit, and TejOSTitleBars.exe)
+build.cmd titulos    TejOSTitleBars.exe only (the title bars without the shell)
+tools\empacotar.ps1  the installer package (dist\TejOS-<date>.zip)
 ```
 
 ## Layout
@@ -344,27 +342,21 @@ makes Finder windows open instantly. Animations run on the display's refresh clo
 idle. Minimizing a window takes about 55 ms of preparation (window snapshot, detail levels and ~400 animated slices)
 before the genie starts; the rest runs on the GPU in the Windows compositor.
 
-On laptops with two GPUs, set `WacOSShell.exe` to **High performance** in Windows Settings > System > Display >
+On laptops with two GPUs, set `TejOSShell.exe` to **High performance** in Windows Settings > System > Display >
 Graphics. If animations still stutter, System Settings > Appearance > Transparency & Effects > **Reduce transparency**
 turns off the Liquid Glass blur, the heaviest effect.
 
 ## Contributing
 
-Pull requests are welcome, but the contributors list is kept for people who really build WacOS: you show up as a
-contributor once you have **at least 10 merged commits with meaningful changes** (features, bug fixes, ports). Small
-one-off changes (typos, a single string, a README tweak) may be merged into a commit of mine instead, without
-co-author credit. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Pull requests are welcome, and see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-**WacOS is source-available, not open source.** Copyright (c) 2026 renzyxx, all rights reserved.
-See [LICENSE](LICENSE) for the full terms.
+**TejOS is a personal continuation by `tejas5877`, based on source-available WacOS.** Upstream Copyright (c) 2026 renzyxx, all rights reserved.
+See [LICENSE](LICENSE) for the full upstream terms.
 
-- ✅ You can read the code, build it and run WacOS on your own PCs for personal use, and send pull requests.
-- ❌ You can't copy the code (or parts of it) into another project, redistribute WacOS (re-uploads, mirrors,
-  repacks, modded builds) or use it commercially without written permission.
-
-Want to use something from WacOS in your own project, or port it? Open an issue and ask first.
+- ✅ You can read the code, build it and run it on your own PCs for personal use.
+- ❌ You can't copy the code (or parts of it) into another project, redistribute it commercially, or strip original notices without written permission.
 
 Apple's icons, fonts, sounds and wallpapers, and the third-party icon and cursor packs bundled in the release package,
 are not covered by the license: they belong to their owners and are included for personal use only. One Windhawk mod

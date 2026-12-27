@@ -124,7 +124,7 @@ std::wstring PerguntaCli(const siri::Provedor& pv, const std::wstring& q, bool& 
                                                    L"Do not run commands or edit files. " + Contexto()) + L"\n\nQuestion: ";
     DWORD codigo = 0; bool tempo = false;
     wchar_t tmp[MAX_PATH]; GetTempPathW(MAX_PATH, tmp);
-    std::wstring ultima = std::wstring(tmp) + L"WacOS-Siri\\ultima.txt";
+    std::wstring ultima = std::wstring(tmp) + L"TejOS-Siri\\ultima.txt";
     DeleteFileW(ultima.c_str());
     // outra pergunta feita ou o painel fechado (g_num mudou): o CLI é encerrado na hora, em vez de seguir até 3 min
     std::wstring r = siri::RodaCli(pv.caminho, instr + q, codigo, tempo, [](void* c) { return *(int*)c != g_num.load(); }, &num);
@@ -165,7 +165,7 @@ std::wstring Pergunta(const std::wstring& q, bool& erro, int num) {
         std::wstring e; auto l = siri::ListaModelos(p, e);
         if (!l.empty()) modelo = l[0];
     }
-    const std::wstring sistema = siri::ComInstrucoes(L"You are Siri inside WacOS, a macOS-style desktop for Windows. Answer briefly and clearly, "
+    const std::wstring sistema = siri::ComInstrucoes(L"You are Siri inside TejOS, a macOS-style desktop for Windows. Answer briefly and clearly, "
                                                      L"in the same language as the question. Use plain text, without Markdown. " + Contexto());
     std::wstring cab = siri::Cabecalhos(pv, chave);
     SecureZeroMemory(chave.data(), chave.size() * sizeof(wchar_t));

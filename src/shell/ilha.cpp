@@ -845,7 +845,7 @@ void SaveClips() {
         if (minha != geracao) return;  // já há uma lista mais nova esperando para gravar
         if (all.empty()) { DeleteFileW(path.c_str()); return; }
         DATA_BLOB in{ (DWORD)(all.size() * sizeof(wchar_t)), (BYTE*)all.data() }, out{};
-        if (!CryptProtectData(&in, L"WacOS", nullptr, nullptr, nullptr, CRYPTPROTECT_UI_FORBIDDEN, &out)) return;
+        if (!CryptProtectData(&in, L"TejOS", nullptr, nullptr, nullptr, CRYPTPROTECT_UI_FORBIDDEN, &out)) return;
         HANDLE f = CreateFileW((path + L".tmp").c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
         if (f != INVALID_HANDLE_VALUE) {
             DWORD w = 0; BOOL ok = WriteFile(f, out.pbData, out.cbData, &w, nullptr);
@@ -2207,14 +2207,14 @@ LRESULT CALLBACK Proc(HWND h, UINT m, WPARAM w, LPARAM l) {
         case TM_STATS: SampleStats(); if (!g_running) Paint(); break;
         case TM_OLA: {  // o "olá" ao ligar: uma vez por sessão do Windows (o Shell reiniciando não repete)
             KillTimer(h, TM_OLA);
-            if (!g_on || shell::Setting(L"ilha_ola", L"1") == L"0" || GlobalFindAtomW(L"WacOS.IlhaOla")) break;
+            if (!g_on || shell::Setting(L"ilha_ola", L"1") == L"0" || GlobalFindAtomW(L"TejOS.IlhaOla")) break;
             static int tentativas;
             if (g_full || g_peekOn || g_hudOn || g_mode == M_OPEN || g_hoverIn) {  // ocupada (aberta, aviso, tela cheia): tenta de novo por até 1 min
                 if (++tentativas < 30) SetTimer(h, TM_OLA, 2000, nullptr);
-                else GlobalAddAtomW(L"WacOS.IlhaOla");
+                else GlobalAddAtomW(L"TejOS.IlhaOla");
                 break;
             }
-            GlobalAddAtomW(L"WacOS.IlhaOla");
+            GlobalAddAtomW(L"TejOS.IlhaOla");
             static const wchar_t* ola[] = { L"olá", L"hello", L"hola", L"bonjour", L"hallo", L"ciao", L"こんにちは", L"你好", L"안녕하세요", L"привет", L"cześć", L"merhaba" };
             int l = idioma::Current();
             Peek p; p.ola = true; p.title = ola[l >= 0 && l < (int)(sizeof(ola) / sizeof(ola[0])) ? l : 1];

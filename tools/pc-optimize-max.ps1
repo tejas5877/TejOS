@@ -9,7 +9,7 @@ if (-not $isAdmin) {
     exit 0
 }
 
-$bkDir = Join-Path $env:LOCALAPPDATA 'Programs\WacOS\backups\pc-tuning'
+$bkDir = Join-Path $env:LOCALAPPDATA 'Programs\TejOS\backups\pc-tuning'
 New-Item -ItemType Directory -Force -Path $bkDir | Out-Null
 $log = Join-Path $bkDir 'apply.log'
 "=== Max Performance Optimize Run: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') ===" | Out-File -FilePath $log -Encoding utf8

@@ -779,7 +779,7 @@ void installed_apps::Open(const std::wstring& preferredName) {
         wc.hInstance = shell::inst;
         wc.hCursor = LoadCursorW(nullptr, IDC_ARROW);
         wc.hbrBackground = reinterpret_cast<HBRUSH>(COLOR_WINDOW + 1);
-        wc.lpszClassName = L"WacOSInstalledApps";
+        wc.lpszClassName = L"TejOSInstalledApps";
         RegisterClassW(&wc);
         auto title = Get(words::Title);
         const UINT dpi = GetDpiForSystem();

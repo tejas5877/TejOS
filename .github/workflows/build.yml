@@ -1,4 +1,4 @@
-# On every commit to main: checks that WacOS builds (build.cmd plus the 32/64-bit title bar DLLs).
+# On every commit to main: checks that TejOS builds (all apps, shell, setup, plus the 32/64-bit title bar DLLs).
 # Releases are published from the author's PC with tools\publicar.ps1: the full package carries the SF fonts,
 # macOS sounds and cursor, which are not in this repository.
 name: build
@@ -17,14 +17,13 @@ jobs:
       - name: Build
         shell: cmd
         run: |
-          call build.cmd shell || exit /b 1
+          call build.cmd || exit /b 1
           call build.cmd janelas || exit /b 1
 
-      - name: Upload WacOSShell
+      - name: Upload TejOSShell
         uses: actions/upload-artifact@v4
         with:
-          name: WacOSShell
+          name: TejOSShell
           path: |
-            bin/WacOSShell.exe
-            bin/WacOSWindow.dll
-            bin/WacOSWindow32.dll
+            bin/TejOS*.exe
+            bin/TejOS*.dll

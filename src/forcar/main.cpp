@@ -53,6 +53,15 @@ std::wstring Lower(std::wstring s) { for (auto& c : s) c = (wchar_t)towlower(c);
 // os nossos apps com o nome do Mac em português (o FileDescription deles é em inglês, para o Gerenciador de Tarefas)
 std::wstring OurName(const std::wstring& exe) {
     static const struct { const wchar_t *exe, *pt, *en; } T[] = {
+        { L"tejosfinder.exe", L"Finder", L"Finder" }, { L"tejossettings.exe", L"Ajustes do Sistema", L"System Settings" },
+        { L"tejosactivitymonitor.exe", L"Monitor de Atividade", L"Activity Monitor" }, { L"tejosterminal.exe", L"Terminal", L"Terminal" },
+        { L"tejoscalculator.exe", L"Calculadora", L"Calculator" }, { L"tejosnotes.exe", L"Notas", L"Notes" },
+        { L"tejosscreenshot.exe", L"Captura de Tela", L"Screenshot" }, { L"tejospreview.exe", L"Pré-Visualização", L"Preview" },
+        { L"tejosreminders.exe", L"Lembretes", L"Reminders" }, { L"tejoscalendar.exe", L"Calendário", L"Calendar" },
+        { L"tejostextedit.exe", L"TextEdit", L"TextEdit" }, { L"tejosclock.exe", L"Relógio", L"Clock" },
+        { L"tejosweather.exe", L"Clima", L"Weather" }, { L"tejoscontacts.exe", L"Contatos", L"Contacts" },
+        { L"tejosphotos.exe", L"Fotos", L"Photos" }, { L"tejostimemachine.exe", L"Time Machine", L"Time Machine" },
+        { L"tejosmusic.exe", L"Música", L"Music" }, { L"tejosquicktime.exe", L"QuickTime Player", L"QuickTime Player" },
         { L"wacosfinder.exe", L"Finder", L"Finder" }, { L"wacossettings.exe", L"Ajustes do Sistema", L"System Settings" },
         { L"wacosactivitymonitor.exe", L"Monitor de Atividade", L"Activity Monitor" }, { L"wacosterminal.exe", L"Terminal", L"Terminal" },
         { L"wacoscalculator.exe", L"Calculadora", L"Calculator" }, { L"wacosnotes.exe", L"Notas", L"Notes" },
@@ -126,7 +135,7 @@ BOOL CALLBACK OnWin(HWND h, LPARAM l) {
         if (!p.second) return TRUE;
         pid = p.second; path = PathOf(pid); exe = Lower(path.substr(path.find_last_of(L'\\') + 1));
     }
-    if (path.empty() || exe == L"explorer.exe" || exe == L"wacosshell.exe" || exe == L"wacoswindow32host.exe" || exe == L"wacosforcequit.exe") return TRUE;
+    if (path.empty() || exe == L"explorer.exe" || exe == L"tejosshell.exe" || exe == L"tejosforcequit.exe" || exe == L"wacosshell.exe" || exe == L"wacoswindow32host.exe" || exe == L"wacosforcequit.exe") return TRUE;
     App& a = f.apps[pid];
     if (!a.pid) {
         a.pid = pid; a.path = path;

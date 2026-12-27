@@ -515,7 +515,7 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE, PWSTR, int show) {
     g_bar = CreateWindowExW(WS_EX_LAYERED | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE, bc.lpszClassName, L"", WS_POPUP, 0, 0, 10, 10, wnd, nullptr, hi, nullptr);
     if (mac && semaforo::Aqua()) {
         // a barra de título de 32 do app (a DLL só põe os três botões a 16)
-        SetPropW(wnd, L"WacOSBarraUnificada", (HANDLE)(INT_PTR)std::lround(GG_TOP));
+        SetPropW(wnd, L"TejOSBarraUnificada", (HANDLE)(INT_PTR)std::lround(GG_TOP));
         BAR = GG_TOP;
         SetWindowSubclass(wnd, UnifiedSub, 0x55A1, 0);
         SetWindowPos(wnd, nullptr, 0, 0, 0, 0, SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);

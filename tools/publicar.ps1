@@ -17,7 +17,7 @@ param([string]$Notas = '', [string]$RustDist = '', [switch]$SoRust)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 Set-Location $root
-$repo = 'tejas5877/WacOS'
+$repo = 'tejas5877/TejOS'
 $log = Join-Path $root 'dist\publicar.log'
 function L($s) { $s | Tee-Object -FilePath $log -Append | Write-Host }
 New-Item -ItemType Directory -Force (Join-Path $root 'dist') | Out-Null
@@ -70,7 +70,7 @@ $eap = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
 & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'empacotar.ps1') @empArgs *>&1 | ForEach-Object { L "$_" }
 $codigoEmp = $LASTEXITCODE; $ErrorActionPreference = $eap
 if ($codigoEmp -ne 0) { L 'ERRO: o empacotar.ps1 falhou'; exit 1 }  # senão subia o zip mais recente, de outra rodada
-$zip = Get-ChildItem (Join-Path $root 'dist') -Filter 'WacOS-*.zip' | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+$zip = Get-ChildItem (Join-Path $root 'dist') -Filter 'TejOS-*.zip' | Sort-Object LastWriteTime -Descending | Select-Object -First 1
 if (-not $zip) { L 'ERRO: o pacote não foi gerado'; exit 1 }
 
 if (-not $Notas) {
@@ -84,7 +84,7 @@ $assets = @($zip.FullName)
 # (em .tar.gz, não .zip: o atualizador do WacOS baixa o primeiro .zip da release e pegaria o código no lugar do pacote)
 $fonteAuthUX = Get-ChildItem @((Join-Path $env:USERPROFILE 'Documents\AuthUX'), (Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'AuthUX')) -Filter 'AuthUX-source*.tar.gz' -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1
 if ($fonteAuthUX) { $assets += $fonteAuthUX.FullName; L "AuthUX: código-fonte anexado ($($fonteAuthUX.Name))" }
-elseif (Test-Path (Join-Path $root 'dist\WacOS\tools\authux')) { L 'ERRO: o pacote leva o AuthUX mas falta o zip do código-fonte (GPL-3.0)'; exit 1 }
+elseif (Test-Path (Join-Path $root 'dist\TejOS\tools\authux')) { L 'ERRO: o pacote leva o AuthUX mas falta o zip do código-fonte (GPL-3.0)'; exit 1 }
 if ($rustZip) { $assets += $rustZip.FullName }  # o WacOSTroca --instalar procura WacOS-Rust*.zip na release mais nova
-gh release create $tag @assets -R $repo --target $sha --title "WacOS $tag" --notes-file $nf --latest 2>&1 | ForEach-Object { L "$_" }
+gh release create $tag @assets -R $repo --target $sha --title "TejOS $tag" --notes-file $nf --latest 2>&1 | ForEach-Object { L "$_" }
 L "publicado: $tag ($([math]::Round($zip.Length / 1MB)) MB)"

@@ -795,7 +795,7 @@ static void DrawLevel(Session& s, int li);
 // menu tira o desfoque próprio, ficando só com uma tinta leve. Protocolo em shell/menus.cpp (menus::VidroMsg).
 // Sem o Shell, com a opção desligada ou sem resposta: o vidro de sempre.
 static int g_fadeMs = 160;
-static UINT VidroMsgId() { static UINT m = RegisterWindowMessageW(L"WacOSMenuVidro"); return m; }
+static UINT VidroMsgId() { static UINT m = RegisterWindowMessageW(L"TejOSMenuVidro"); return m; }
 static LPARAM VidroParam(const Level& L, int code, bool dark) {
     ULONG_PTR r = (ULONG_PTR)(code & 3) | (dark ? 4 : 0) | ((ULONG_PTR)(L.margin & 0xFFF) << 4) |
                   ((ULONG_PTR)((int)lroundf(CARD_R * L.scale) & 0xFFF) << 16);
@@ -835,7 +835,7 @@ static void OpenLevel(Session& s, std::vector<MItem>* items, POINT anchor, const
     // dono, 20/11/2026).
     if (HWND dk = FindWindowW(L"ShellDock", nullptr); dk && IsWindowVisible(dk) && sizeof(ULONG_PTR) >= 8) {
         RECT wr, d, x;
-        ULONG_PTR pk = (ULONG_PTR)GetPropW(dk, L"WacOSDockVidro");
+        ULONG_PTR pk = (ULONG_PTR)GetPropW(dk, L"TejOSDockVidro");
         if (pk && GetWindowRect(dk, &wr)) {
             d = { wr.left + (LONG)(pk & 0xFFFF), wr.top + (LONG)((pk >> 16) & 0xFFFF), wr.left + (LONG)((pk >> 16 >> 16) & 0xFFFF), wr.top + (LONG)((pk >> 16 >> 16 >> 16) & 0xFFFF) };
             if (IntersectRect(&x, &d, &mi.rcMonitor) && EqualRect(&x, &d)) {  // na tela (oculto: fica fora dela)

@@ -1,14 +1,18 @@
 # Emergency fallback: restores native Windows 11 shell/taskbar/WorkArea/desktop icons,
-# OR restores the latest working custom WacOS backup with -RestoreCustom.
+# OR restores the latest working custom TejOS backup with -RestoreCustom.
 param([switch]$RestoreCustom, [switch]$NoExplorerRestart)
 $ErrorActionPreference = 'Continue'
 
-$inst = Join-Path $env:LOCALAPPDATA 'Programs\WacOS'
+$inst = Join-Path $env:LOCALAPPDATA 'Programs\TejOS'
+if (-not (Test-Path $inst)) {
+    $legacy = Join-Path $env:LOCALAPPDATA 'Programs\WacOS'
+    if (Test-Path $legacy) { $inst = $legacy }
+}
 $bin = Join-Path $inst 'bin'
 $cfg = Join-Path $env:APPDATA 'Shell'
 
-# 1. Stop all WacOS processes
-Get-Process WacOS* -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+# 1. Stop all TejOS and legacy WacOS processes
+Get-Process TejOS*, WacOS* -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
 Start-Sleep -Milliseconds 600
 
 if ($RestoreCustom) {
@@ -24,15 +28,19 @@ if ($RestoreCustom) {
         Get-ChildItem (Join-Path $latest.FullName 'cfg') -File -ErrorAction SilentlyContinue | ForEach-Object {
             Copy-Item $_.FullName (Join-Path $cfg $_.Name) -Force
         }
-        Write-Host "Restored custom WacOS backup from $($latest.Name)"
-    } elseif (Test-Path (Join-Path $bin 'WacOSShell.exe.custom.bak')) {
-        Copy-Item (Join-Path $bin 'WacOSShell.exe.custom.bak') (Join-Path $bin 'WacOSShell.exe') -Force
-        Write-Host "Restored WacOSShell.exe.custom.bak"
+        Write-Host "Restored custom TejOS backup from $($latest.Name)"
+    } elseif (Test-Path (Join-Path $bin 'TejOSShell.exe.custom.bak')) {
+        Copy-Item (Join-Path $bin 'TejOSShell.exe.custom.bak') (Join-Path $bin 'TejOSShell.exe') -Force
+        Write-Host "Restored TejOSShell.exe.custom.bak"
     }
-    if (Get-ScheduledTask -TaskName 'WacOS' -ErrorAction SilentlyContinue) {
+    if (Get-ScheduledTask -TaskName 'TejOS' -ErrorAction SilentlyContinue) {
+        Start-ScheduledTask -TaskName 'TejOS'
+    } elseif (Get-ScheduledTask -TaskName 'WacOS' -ErrorAction SilentlyContinue) {
         Start-ScheduledTask -TaskName 'WacOS'
     } else {
-        Start-Process (Join-Path $bin 'WacOSShell.exe') -WorkingDirectory $bin
+        $shExe = Join-Path $bin 'TejOSShell.exe'
+        if (-not (Test-Path $shExe)) { $shExe = Join-Path $bin 'WacOSShell.exe' }
+        Start-Process $shExe -WorkingDirectory $bin
     }
     exit 0
 }
@@ -57,7 +65,7 @@ if (Test-Path $advPath) {
 $winlogon = 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Winlogon'
 if (Test-Path $winlogon) {
     $sh = (Get-ItemProperty $winlogon -ErrorAction SilentlyContinue).Shell
-    if ($sh -and $sh -match 'WacOS') {
+    if ($sh -and $sh -match 'TejOS|WacOS') {
         Remove-ItemProperty -Path $winlogon -Name 'Shell' -ErrorAction SilentlyContinue
     }
 }

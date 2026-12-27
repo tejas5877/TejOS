@@ -49,6 +49,7 @@ const wchar_t* EXCLUDED_EXE[] = {
     // Outlook clássico (issue #322): com a DLL, o cabeçalho da mensagem (De, Para, Assunto) sumia do Painel de Leitura
     L"outlook.exe",
     L"explorer.exe", L"dwm.exe", L"shell.exe", L"arquivos.exe", L"ajustes.exe", L"monitoratividade.exe", L"terminal.exe", L"calculadora.exe", L"notas.exe",
+    L"tejosshell.exe", L"tejosfinder.exe", L"tejossettings.exe", L"tejosactivitymonitor.exe", L"tejosterminal.exe", L"tejoscalculator.exe", L"tejosnotes.exe", L"tejostitlebars.exe",
     L"wacosshell.exe", L"wacosfinder.exe", L"wacossettings.exe", L"wacosactivitymonitor.exe", L"wacosterminal.exe", L"wacoscalculator.exe", L"wacosnotes.exe", L"wacoswindow32host.exe", L"searchhost.exe", L"startmenuexperiencehost.exe",
     L"snippingtool.exe", L"screenclippinghost.exe",  // Ferramenta de Captura (gravação de tela parava: prints do Discord, 19/11/2026)
     L"applicationframehost.exe", L"textinputhost.exe", L"lockapp.exe", L"shellexperiencehost.exe", L"systemsettings.exe", L"taskmgr.exe",
@@ -62,7 +63,7 @@ const wchar_t* EXCLUDED_EXE[] = {
 };
 const wchar_t* EXCLUDED_PATH[] = {
     L"\\steamapps\\", L"\\riot games\\", L"\\epic games\\", L"\\ea games\\", L"\\electronic arts\\", L"\\battle.net\\", L"\\blizzard",
-    L"\\ubisoft", L"\\gog galaxy\\", L"\\xboxgames\\",L"\\rockstar games\\", L"\\easyanticheat", L"\\battleye",
+    L"\\ubisoft", L"\\gog galaxy\\", L"\\xboxgames\\",L"\\rockstar games\\", L"\\easyanticheat", L"\\battleye", L"\\lively wallpaper\\",
 };
 
 std::wstring Lower(std::wstring s) { for (auto& c : s) c = towlower(c); return s; }
@@ -249,7 +250,7 @@ Permissao Allowed(HWND h, DWORD pid, bool* is32) {
     // os apps do WacOS: os que usam esta barra carregam a DLL eles mesmos (src\comum\barra_mac.h), com ou sem o
     // Shell; os outros desenham a própria. O gancho aqui punha uma segunda cópia por cima
     // (também as cópias renomeadas na hora de instalar, "inst-...-wacosfinder.exe")
-    if (exe.find(L"wacos") != std::wstring::npos) r.ok = false;
+    if (exe.find(L"tejos") != std::wstring::npos || exe.find(L"wacos") != std::wstring::npos) r.ok = false;
     // pastas de lojas de jogos: menos o OBS Studio (jogos.h ProgramaNaoJogo), que também vem pela Steam
     if (!jogos::ProgramaNaoJogo(path))
         for (auto e : EXCLUDED_PATH) if (full.find(e) != std::wstring::npos) r.ok = false;
@@ -411,13 +412,13 @@ void janelas::Start() {
     if (g_dll) return;
     // só as barras, sem o Shell (WacOSTitleBars.exe, src\titulos): o Shell assume. Fechar devolve as janelas
     // ao Windows e o gancho daqui entra logo depois (esperando ele sair: dois ganchos na mesma thread não)
-    if (HWND only = FindWindowW(L"WacOSBarrasDeTitulo", nullptr)) {
+    if (HWND only = FindWindowW(L"TejOSBarrasDeTitulo", nullptr); only || (only = FindWindowW(L"WacOSBarrasDeTitulo", nullptr))) {
         DWORD pid = 0; GetWindowThreadProcessId(only, &pid);
         if (pid != GetCurrentProcessId()) {
             HANDLE ph = OpenProcess(SYNCHRONIZE, FALSE, pid);
             PostMessageW(only, WM_CLOSE, 0, 0);
             if (ph) { WaitForSingleObject(ph, 3000); CloseHandle(ph); }
-            Log(L"janelas: WacOSTitleBars fechado (o Shell assume as barras)");
+            Log(L"janelas: TejOSTitleBars fechado (o Shell assume as barras)");
         }
     }
     UINT undo = RegisterWindowMessageW(L"MacJanelaDesfazer");
@@ -429,7 +430,7 @@ void janelas::Start() {
         }, undo);
         return;
     }
-    std::wstring copy = OwnCopy(DLL_WINDOW, L"WacOSWindow");
+    std::wstring copy = OwnCopy(DLL_WINDOW, L"TejOSWindow");
     // sem cópia própria, nada de gancho: o mesmo caminho com outra versão trava os programas (ver Consider)
     if (copy.empty()) {
         Log(L"janelas: não deu para copiar " DLL_WINDOW);
@@ -437,10 +438,10 @@ void janelas::Start() {
     }
     wchar_t wow[MAX_PATH]{};
     bool tem32 = GetSystemWow64DirectoryW(wow, MAX_PATH) > 0;
-    std::wstring copy32 = tem32 ? OwnCopy(DLL_WINDOW32, L"WacOSWindow32") : L"";
+    std::wstring copy32 = tem32 ? OwnCopy(DLL_WINDOW32, L"TejOSWindow32") : L"";
     // A carregadora fixa (gancho_mapa.h): o gancho do Windows é sempre ela, e ela carrega a WacOSWindow.dll escrita no
     // mapa. Trocar de versão (atualizar, reiniciar o Shell) não gasta mais lugar na tabela de ganchos (erro 126).
-    std::wstring gancho = CopiaPorConteudo(DLL_GANCHO, L"WacOSGancho"), gancho32 = tem32 ? CopiaPorConteudo(DLL_GANCHO32, L"WacOSGancho32") : L"";
+    std::wstring gancho = CopiaPorConteudo(DLL_GANCHO, L"TejOSGancho"), gancho32 = tem32 ? CopiaPorConteudo(DLL_GANCHO32, L"TejOSGancho32") : L"";
     if (!g_mapaH) {
         g_mapaH = CreateFileMappingW(INVALID_HANDLE_VALUE, nullptr, PAGE_READWRITE, 0, sizeof(GanchoMapa), GANCHO_MAPA);
         if (g_mapaH) g_mapa = (GanchoMapa*)MapViewOfFile(g_mapaH, FILE_MAP_WRITE, 0, 0, sizeof(GanchoMapa));
@@ -471,7 +472,7 @@ void janelas::Start() {
     if (tem32 && !FindWindowExW(HWND_MESSAGE, nullptr, L"MacJanela32Host", nullptr) && !copy32.empty()) {
         // numa thread: abrir o processo e esperar ele ficar pronto parou a interface 2,9 s ao iniciar com o disco
         // ocupado (pilha de 22/11/2026 20:01, issue #32). Pronto o hospedeiro, as janelas de 32 bits já abertas são revistas.
-        std::wstring cmd = L"\"" + std::wstring(wow) + L"\\rundll32.exe\" \"" + copy32 + L"\",WacOSHost";
+        std::wstring cmd = L"\"" + std::wstring(wow) + L"\\rundll32.exe\" \"" + copy32 + L"\",TejOSHost";
         std::thread([cmd]() mutable {
             STARTUPINFOW si{ sizeof(si) }; PROCESS_INFORMATION pi{};
             if (!CreateProcessW(nullptr, cmd.data(), nullptr, nullptr, FALSE, 0, nullptr, nullptr, &si, &pi)) return;

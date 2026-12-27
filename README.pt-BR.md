@@ -1,26 +1,24 @@
  <div align="center">
 
-<img src="docs/logo-256.png" alt="Logo do WacOS" width="128" height="128">
+<img src="docs/logo-256.png" alt="Logo do TejOS" width="128" height="128">
 
-# WacOS
+# TejOS
 
 **macOS sobre o Windows 11: barra de menus, Dock, Finder, Spotlight, Central de Controle e Liquid Glass, em C++ nativo.**
 
-[![Stars](https://img.shields.io/github/stars/tejas5877/WacOS?style=flat&logo=github&label=Stars)](https://github.com/tejas5877/WacOS/stargazers)
-[![Forks](https://img.shields.io/github/forks/tejas5877/WacOS?style=flat&logo=github&label=Forks)](https://github.com/tejas5877/WacOS/network/members)
-[![Downloads](https://img.shields.io/github/downloads/tejas5877/WacOS/total?style=flat&label=Downloads&color=brightgreen)](https://github.com/tejas5877/WacOS/releases)
-[![Latest release](https://img.shields.io/github/v/release/tejas5877/WacOS?style=flat&label=Release)](https://github.com/tejas5877/WacOS/releases/latest)
-[![Build](https://img.shields.io/github/actions/workflow/status/tejas5877/WacOS/build.yml?branch=main&style=flat&label=Build)](https://github.com/tejas5877/WacOS/actions/workflows/build.yml)
+[![Stars](https://img.shields.io/github/stars/tejas5877/TejOS?style=flat&logo=github&label=Stars)](https://github.com/tejas5877/TejOS/stargazers)
+[![Forks](https://img.shields.io/github/forks/tejas5877/TejOS?style=flat&logo=github&label=Forks)](https://github.com/tejas5877/TejOS/network/members)
+[![Downloads](https://img.shields.io/github/downloads/tejas5877/TejOS/total?style=flat&label=Downloads&color=brightgreen)](https://github.com/tejas5877/TejOS/releases)
+[![Latest release](https://img.shields.io/github/v/release/tejas5877/TejOS?style=flat&label=Release)](https://github.com/tejas5877/TejOS/releases/latest)
+[![Build](https://img.shields.io/github/actions/workflow/status/tejas5877/TejOS/build.yml?branch=main&style=flat&label=Build)](https://github.com/tejas5877/TejOS/actions/workflows/build.yml)
 ![Windows 11](https://img.shields.io/badge/Windows-11-0078D4?style=flat&logo=windows11&logoColor=white)
 ![C++](https://img.shields.io/badge/C%2B%2B-native-00599C?style=flat&logo=cplusplus&logoColor=white)
 
-[![Download WacOS](https://img.shields.io/badge/DOWNLOAD-WacOS_for_Windows_11-0A84FF?style=for-the-badge&logo=windows11&logoColor=white)](https://github.com/tejas5877/WacOS/releases/latest)
-[![Join the WacOS Discord](https://img.shields.io/badge/DISCORD-Join_us-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/bDVydgSKPv)
-[![Buy me a coffee](https://img.shields.io/badge/BUY_ME_A_COFFEE-renzyx-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/renzyx)
+[![Download TejOS](https://img.shields.io/badge/DOWNLOAD-TejOS_for_Windows_11-0A84FF?style=for-the-badge&logo=windows11&logoColor=white)](https://github.com/tejas5877/TejOS/releases/latest)
 
 </div>
 
-O WacOS funciona sobre o Windows (com o mesmo kernel, drivers e aplicativos) e substitui os elementos com os quais você interage visualmente: a barra de menus, o Dock, o Finder, o Spotlight, a Central de Controle, a Central de Notificações, o Mission Control, o Launchpad, as barras de título das janelas e um conjunto de aplicativos integrados. Escolha o novo visual do macOS 27 **Golden Gate**, o visual do macOS Tahoe com Liquid Glass, o visual do macOS Sequoia ou o clássico visual Aqua do **Mac OS X Leopard** (2007).
+O TejOS funciona sobre o Windows (com o mesmo kernel, drivers e aplicativos) e substitui os elementos com os quais você interage visualmente: a barra de menus, o Dock, o Finder, o Spotlight, a Central de Controle, a Central de Notificações, o Mission Control, o Launchpad, as barras de título das janelas e um conjunto de aplicativos integrados. Escolha o novo visual do macOS 27 **Golden Gate**, o visual do macOS Tahoe com Liquid Glass, o visual do macOS Sequoia ou o clássico visual Aqua do **Mac OS X Leopard** (2007).
 
 Tudo é desenvolvido em C++ nativo (Win32, Direct2D, DirectComposition). Sem Electron e sem visualizações da Web. Utiliza cerca de 750 MB de RAM e menos de 1% de CPU em uma área de trabalho de 3440×1440.
 
@@ -36,7 +34,7 @@ Quatro temas disponíveis em Ajustes do Sistema > Aparência > Tema. A troca de 
 
 O visual mais recente, inspirado nas capturas de tela do macOS 27 da Apple: Liquid Glass fosco nas janelas, menus e no Dock, barras de ferramentas unificadas, ícones do macOS 27 e o papel de parede Golden Gate.
 
-![Área de trabalho do WacOS no tema macOS 27 Golden Gate](docs/screenshots/golden-gate-desktop.png)
+![Área de trabalho do TejOS no tema macOS 27 Golden Gate](docs/screenshots/golden-gate-desktop.png)
 
 | | |
 |---|---|
@@ -65,7 +63,7 @@ Vidro real sobre o que estiver atrás dele, em tempo real: refração, aberraç�
 
 O visual do macOS 26: Liquid Glass transparente com refração real e aberração cromática.
 
-![Área de trabalho do WacOS no tema Tahoe](docs/screenshots/desktop.png)
+![Área de trabalho do TejOS no tema Tahoe](docs/screenshots/desktop.png)
 
 | | |
 |---|---|
@@ -79,7 +77,7 @@ O visual do macOS 26: Liquid Glass transparente com refração real e aberraçã
 
 O mesmo shell com o visual do macOS 15 (Ajustes do Sistema > Aparência > Tema).
 
-![Área de trabalho do WacOS no tema Sequoia](docs/screenshots/sequoia-desktop.png)
+![Área de trabalho do TejOS no tema Sequoia](docs/screenshots/sequoia-desktop.png)
 
 | | |
 |---|---|
@@ -114,7 +112,7 @@ O visual Aqua de 2007, desenhado do zero (sem reutilizar elementos dos temas mod
 - **Gerenciamento de memória como no macOS**: pressão de memória, App Nap e memória recuperável.
 - **Temas**: macOS 27 Golden Gate, macOS Tahoe, macOS Sequoia e Mac OS X Leopard.
 - **Dynamic Island** (opcional, Ajustes do Sistema > Central de Controle): música, temporizadores, notificações e volume em uma cápsula ou em um **recorte** na parte superior da tela, além de um **histórico da área de transferência** com suas últimas 20 cópias (textos e arquivos), mantido entre reinicializações e criptografado para seu usuário do Windows.
-- **Modo de Jogo** como no macOS: quando um jogo fica em primeiro plano, o WacOS desativa os recursos que mais consomem recursos (vidro real, efeitos do mouse, Cantos Ativos e indexação de arquivos) até que o jogo seja encerrado. Inicializadores de jogos (Riot Client, EA app, Ubisoft Connect, Battle.net e outros) não são considerados jogos. Ajustes do Sistema > Energia.
+- **Modo de Jogo** como no macOS: quando um jogo fica em primeiro plano, o TejOS desativa os recursos que mais consomem recursos (vidro real, efeitos do mouse, Cantos Ativos e indexação de arquivos) até que o jogo seja encerrado. Inicializadores de jogos (Riot Client, EA app, Ubisoft Connect, Battle.net e outros) não são considerados jogos. Ajustes do Sistema > Energia.
 - **Launchpad**: oculte qualquer aplicativo (clique com o botão direito > Ocultar do Launchpad) ou todas as ferramentas de sistema do Windows de uma só vez.
 - **Estilos de ícones** (Padrão, Escuro, Transparente e Colorido), cores de destaque e aparência clara e escura.
 - **Personalização da área de trabalho** (tamanho dos ícones, espaçamento da grade, tamanho do texto e widgets), **notificações** (duração dos banners e widgets da Central de Notificações) e **barra de menus** (exibi-la em todos os monitores ou somente no principal).
@@ -123,47 +121,47 @@ O visual Aqua de 2007, desenhado do zero (sem reutilizar elementos dos temas mod
 
 ## Siri com IA
 
-Novidade no WacOS: **Siri** que realmente responde, com tecnologia de IA escolhida por você. A resposta aparece em um painel de vidro na parte superior da tela, palavra por palavra, enquanto o brilho do Apple Intelligence percorre sua borda durante o processamento.
+Novidade no TejOS: **Siri** que realmente responde, com tecnologia de IA escolhida por você. A resposta aparece em um painel de vidro na parte superior da tela, palavra por palavra, enquanto o brilho do Apple Intelligence percorre sua borda durante o processamento.
 
-<p align="center"><img src="docs/screenshots/siri-demo.gif" alt="Siri respondendo a uma pergunta no WacOS" width="600"></p>
+<p align="center"><img src="docs/screenshots/siri-demo.gif" alt="Siri respondendo a uma pergunta no TejOS" width="600"></p>
 
 - **Pergunte de qualquer lugar:** pressione **Win+S**, clique no ícone da Siri na barra de menus ou digite uma pergunta no Spotlight e selecione **Perguntar à Siri**. Comece a digitar depois de uma resposta para fazer a próxima pergunta.
-- **Converse com ela:** clique no microfone e fale. A transcrição utiliza o próprio reconhecimento de fala do Windows, no idioma do WacOS.
+- **Converse com ela:** clique no microfone e fale. A transcrição utiliza o próprio reconhecimento de fala do Windows, no idioma do TejOS.
 - **Sua IA, sua chave:** Google Gemini, OpenAI, Anthropic Claude, Groq, OpenRouter, Mistral, DeepSeek ou xAI Grok com sua própria chave de API. A lista de modelos vem do serviço, portanto novos modelos aparecem ao selecionar **Atualizar**.
 - **Totalmente local, se preferir:** Ollama ou LM Studio executando um modelo no seu PC, sem que nada saia dele.
 - **Sem precisar de chave:** utilize o aplicativo Codex ou Claude Code no qual você já está conectado no seu PC.
 - **Pesquise na Web** com o Gemini para perguntas sobre acontecimentos atuais.
 - **Ferramentas de Escrita no Notas** utilizam a mesma IA para revisar, reescrever ou resumir seu texto, extrair pontos importantes ou transformá-lo em uma lista ou tabela.
 
-**Privacidade:** o WacOS não possui servidor próprio. Sua pergunta vai diretamente do seu PC para o serviço escolhido (ou permanece no seu PC ao utilizar um modelo local). Sua chave é criptografada pelo Windows (DPAPI), exclusivamente para seu usuário, e nunca é gravada no arquivo de configurações ou no log.
+**Privacidade:** o TejOS não possui servidor próprio. Sua pergunta vai diretamente do seu PC para o serviço escolhido (ou permanece no seu PC ao utilizar um modelo local). Sua chave é criptografada pelo Windows (DPAPI), exclusivamente para seu usuário, e nunca é gravada no arquivo de configurações ou no log.
 
 Ative em **Ajustes do Sistema > Apple Intelligence e Siri**: escolha um serviço, cole sua chave e selecione um modelo. Gemini e Groq possuem planos gratuitos suficientes para começar.
 
 ## Instalação
 
-1. Baixe o arquivo `WacOS-<date>.zip` na [versão mais recente](https://github.com/tejas5877/WacOS/releases/latest).
-2. Extraia-o em qualquer local e abra **`WacOSSetup.exe`**: um único aplicativo que instala, atualiza, modifica e desinstala o WacOS, no estilo do Instalador do macOS.
+1. Baixe o arquivo `TejOS-<date>.zip` na [versão mais recente](https://github.com/tejas5877/TejOS/releases/latest).
+2. Extraia-o em qualquer local e abra **`TejOSSetup.exe`**: um único aplicativo que instala, atualiza, modifica e desinstala o TejOS, no estilo do Instalador do macOS.
 
-O arquivo ZIP da versão inclui estas fontes, sons e cursores (eles não estão no repositório, e o `WacOSSetup.exe` não os baixa). Eles pertencem aos seus respectivos proprietários e não estão cobertos pela licença do WacOS (consulte [Licença](#licença)):
+O arquivo ZIP da versão inclui estas fontes, sons e cursores (eles não estão no repositório, e o `TejOSSetup.exe` não os baixa). Eles pertencem aos seus respectivos proprietários e não estão cobertos pela licença do TejOS (consulte [Licença](#licença)):
 
 - **SF Pro e SF Mono**, fontes da Apple (pasta `fontes`; aplica-se a [licença da Apple](https://developer.apple.com/fonts/)). A instalação é opcional.
-- **Sons de alerta e interface do macOS**, da Apple (pasta `sons`). Eles são copiados junto com o WacOS.
-- **Cursor do macOS Tahoe**, de [jimmyxd2 no DeviantArt](https://www.deviantart.com/jimmyxd2/art/1208233550) (pasta `cursor`). Opcional e oferecido somente com a versão completa do WacOS.
-- **Cursor do Mac OS X**, de um pacote de RaZcaL inSIDe que atribui à Apple a provável autoria original (pasta `cursor-leopard`). Ele é copiado junto com o WacOS e utilizado pelo tema Leopard.
+- **Sons de alerta e interface do macOS**, da Apple (pasta `sons`). Eles são copiados junto com o TejOS.
+- **Cursor do macOS Tahoe**, de [jimmyxd2 no DeviantArt](https://www.deviantart.com/jimmyxd2/art/1208233550) (pasta `cursor`). Opcional e oferecido somente com a versão completa do TejOS.
+- **Cursor do Mac OS X**, de um pacote de RaZcaL inSIDe que atribui à Apple a provável autoria original (pasta `cursor-leopard`). Ele é copiado junto com o TejOS e utilizado pelo tema Leopard.
 
 Se as fontes, os sons de alerta ou o cursor Tahoe estiverem ausentes (por exemplo, em um pacote compilado por você), o antigo `instalar.cmd` poderá oferecer a opção de obtê-los: as fontes da Apple (extraídas com 7-Zip e instaladas pelo `winget`, se necessário), 14 sons de alerta de [extratone/macOSsystemsounds](https://github.com/extratone/macOSsystemsounds) e o cursor em sua página do DeviantArt, que você deverá baixar manualmente.
 
-O WacOS é instalado somente para seu usuário (sem exigir privilégios de administrador) em `%LOCALAPPDATA%\Programs\WacOS`. Tudo o que ele modifica é registrado em `instalacao.log` nesse diretório. Para desinstalar, utilize **Configurações > Aplicativos > Aplicativos instalados > WacOS > Desinstalar** (ou abra `WacOSSetup.exe` novamente). Os antigos scripts `instalar.cmd` / `desinstalar.cmd` continuam no pacote para uso avançado.
+O TejOS é instalado somente para seu usuário (sem exigir privilégios de administrador) em `%LOCALAPPDATA%\Programs\TejOS`. Tudo o que ele modifica é registrado em `instalacao.log` nesse diretório. Para desinstalar, utilize **Configurações > Aplicativos > Aplicativos instalados > TejOS > Desinstalar** (ou abra `TejOSSetup.exe` novamente). Os antigos scripts `instalar.cmd` / `desinstalar.cmd` continuam no pacote para uso avançado.
 
-- Encerrar o WacOS: `Ctrl+Alt+Shift+F12`. Saída de emergência (restaura o Explorer): `Ctrl+Alt+Shift+F11`.
+- Encerrar o TejOS: `Ctrl+Alt+Shift+F12`. Saída de emergência (restaura o Explorer): `Ctrl+Alt+Shift+F11`.
 
 ### Utilize somente os aplicativos ou somente as barras de título
 
-Já possui sua própria configuração? O `WacOSSetup.exe` pergunta o que você deseja instalar:
+Já possui sua própria configuração? O `TejOSSetup.exe` pergunta o que você deseja instalar:
 
-1. **WacOS completo** (barra de menus, Dock, Finder...).
-2. **Somente os aplicativos escolhidos por você** (Finder, Notas, Calculadora, Música, Pré-Visualização...): os atalhos são adicionados a uma pasta **WacOS** no menu Iniciar. Cada aplicativo desenha sua própria barra de título do Mac, com ou sem o shell em execução.
-3. **Somente as barras de título do Mac** nos seus outros aplicativos: `WacOSTitleBars.exe`, com opção de inicialização junto com o login. Desative com `WacOSTitleBars.exe --sair` (ele também é encerrado quando o shell completo é iniciado e assume o controle).
+1. **TejOS completo** (barra de menus, Dock, Finder...).
+2. **Somente os aplicativos escolhidos por você** (Finder, Notas, Calculadora, Música, Pré-Visualização...): os atalhos são adicionados a uma pasta **TejOS** no menu Iniciar. Cada aplicativo desenha sua própria barra de título do Mac, com ou sem o shell em execução.
+3. **Somente as barras de título do Mac** nos seus outros aplicativos: `TejOSTitleBars.exe`, com opção de inicialização junto com o login. Desative com `TejOSTitleBars.exe --sair` (ele também é encerrado quando o shell completo é iniciado e assume o controle).
 4. **Aplicativos + barras de título**.
 
 As opções 2 a 4 mantêm a barra de tarefas do Windows, o Explorer e suas pastas como estão, sem adicionar a tarefa de inicialização do shell. Os temas e o idioma são lidos dos Ajustes do Sistema (instale-o como um dos aplicativos para poder alterá-los).
@@ -174,7 +172,7 @@ Os aplicativos integrados mantêm os cantos das janelas desenhados pelo Windows,
 
 ## Atualizações
 
-Novas versões são publicadas como lançamentos numerados (`build-N`). Em **Ajustes do Sistema > Geral > Atualização de Software**, o WacOS verifica o GitHub automaticamente, mostra a versão instalada, a versão mais recente e os commits que ainda não estão presentes na sua instalação. A opção **Atualizar Agora** abre o `WacOSSetup.exe`, que baixa o novo pacote, verifica seu SHA-256 com o valor publicado pelo GitHub e o instala (somente programas, ícones e sons são substituídos; suas configurações são mantidas).
+Novas versões são publicadas como lançamentos numerados (`build-N`). Em **Ajustes do Sistema > Geral > Atualização de Software**, o TejOS verifica o GitHub automaticamente, mostra a versão instalada, a versão mais recente e os commits que ainda não estão presentes na sua instalação. A opção **Atualizar Agora** abre o `TejOSSetup.exe`, que baixa o novo pacote, verifica seu SHA-256 com o valor publicado pelo GitHub e o instala (somente programas, ícones e sons são substituídos; suas configurações são mantidas).
 
 O GitHub Actions verifica se cada commit enviado para `main` é compilado corretamente.
 
@@ -183,28 +181,28 @@ O GitHub Actions verifica se cada commit enviado para `main` é compilado corret
 Uma pergunta justa para qualquer programa que substitui sua barra de tarefas. Você não precisa simplesmente confiar no autor:
 
 - **Código disponível.** Todos os arquivos estão neste repositório: leia-os e compile o projeto você mesmo (consulte [Compilação](#compilação)).
-- **Rede.** Sem telemetria e sem contas. Estes são os endereços acessados pelo próprio código do WacOS:
+- **Rede.** Sem telemetria e sem contas. Estes são os endereços acessados pelo próprio código do TejOS:
   - `api.open-meteo.com`: previsão do tempo. Recebe as coordenadas das cidades escolhidas por você (até que uma seja selecionada, utiliza uma cidade estimada a partir do fuso horário do Windows). O shell consulta no início e a cada 15 minutos, mesmo com o widget oculto (exceto no modo "Somente Dock e barra de menus"); o aplicativo Clima faz o mesmo enquanto estiver aberto.
   - `geocoding-api.open-meteo.com`: pesquisa de cidades no Clima e no Relógio. Recebe o nome pesquisado e seu idioma.
   - `date.nager.at`: feriados nacionais no Calendário (ativado por padrão; desmarque esse calendário para interromper as consultas). Recebe o ano e o código do país definidos pela região do Windows.
   - `suggestqueries.google.com`: sugestões do Spotlight. Recebe o que você digita no Spotlight e seu idioma, conforme você digita. Ativado por padrão; `spotlight_google=0` em `%APPDATA%\Shell\ajustes.txt` desativa esse recurso.
-  - `api.github.com`, com `github.com` como alternativa: atualizações. O shell verifica 90 segundos após sua inicialização e a cada 6 horas (desativar a notificação de atualização não interrompe a verificação). A página Atualização de Software e o `WacOSSetup.exe` também realizam verificações durante a atualização. A verificação também envia o ID do commit instalado para listar as alterações.
+  - `api.github.com`, com `github.com` como alternativa: atualizações. O shell verifica 90 segundos após sua inicialização e a cada 6 horas (desativar a notificação de atualização não interrompe a verificação). A página Atualização de Software e o `TejOSSetup.exe` também realizam verificações durante a atualização. A verificação também envia o ID do commit instalado para listar as alterações.
   - `github.com` e `release-assets.githubusercontent.com`: download do pacote quando você escolhe atualizar.
   - Somente no antigo `instalar.cmd`, para arquivos ausentes do pacote e apenas se você autorizar: `devimages-cdn.apple.com` (fontes), `raw.githubusercontent.com` (sons) e `winget`, que utiliza seus próprios endereços (7-Zip, para extrair as fontes).
 
-  Links, pesquisas na Web e a página do cursor no DeviantArt são abertos no seu navegador. Execute o WacOS com um firewall, como simplewall ou GlassWire, e monitore as conexões por conta própria (a verificação de atualização aparece como `powershell.exe`).
-- **O que ele instala.** Uma tarefa agendada para iniciar junto com o login, com permissões normais de usuário. Nenhum serviço, driver ou privilégio de administrador. A desinstalação (Aplicativos instalados > WacOS) remove tudo.
+  Links, pesquisas na Web e a página do cursor no DeviantArt são abertos no seu navegador. Execute o TejOS com um firewall, como simplewall ou GlassWire, e monitore as conexões por conta própria (a verificação de atualização aparece como `powershell.exe`).
+- **O que ele instala.** Uma tarefa agendada para iniciar junto com o login, com permissões normais de usuário. Nenhum serviço, driver ou privilégio de administrador. A desinstalação (Aplicativos instalados > TejOS) remove tudo.
 - **Os jogos são preservados.** A DLL da barra de título nunca é carregada em jogos, inicializadores ou programas com sistemas antitrapaça: ela verifica a pasta do programa, os arquivos do mecanismo e do sistema antitrapaça próximos a ele, as classes das janelas do mecanismo e a tela cheia exclusiva. Mesmo que seja carregada, ela se recusa a iniciar dentro de um jogo. Adicione suas próprias exceções em `%APPDATA%\Shell\janelas-excluidas.txt`.
-- **Antivírus.** Um shell precisa realizar operações que podem parecer suspeitas para sistemas heurísticos: iniciar junto com o login, utilizar hooks de teclado e mouse para atalhos como a tecla Win e os Cantos Ativos e carregar sua DLL de barra de título em outros aplicativos. O pacote `build-12` apresenta [1/66 no VirusTotal](https://www.virustotal.com/gui/file/310ab4f16824500a8d77225fef66a62e499c32d6d5484a8752b119b7f24e67f3), uma única detecção heurística baseada em IA. Os scripts de instalação são PowerShell puro e podem ser lidos: sem C# embutido, sem janelas ocultas, e o atualizador verifica o SHA-256 do pacote com o valor publicado pelo GitHub. Se o Microsoft Defender sinalizar o programa no seu PC, trata-se de um falso positivo que já foi reportado à Microsoft; por favor, [abra uma issue](https://github.com/tejas5877/WacOS/issues) informando o nome da ameaça.
+- **Antivírus.** Um shell precisa realizar operações que podem parecer suspeitas para sistemas heurísticos: iniciar junto com o login, utilizar hooks de teclado e mouse para atalhos como a tecla Win e os Cantos Ativos e carregar sua DLL de barra de título em outros aplicativos. O pacote `build-12` apresenta [1/66 no VirusTotal](https://www.virustotal.com/gui/file/310ab4f16824500a8d77225fef66a62e499c32d6d5484a8752b119b7f24e67f3), uma única detecção heurística baseada em IA. Os scripts de instalação são PowerShell puro e podem ser lidos: sem C# embutido, sem janelas ocultas, e o atualizador verifica o SHA-256 do pacote com o valor publicado pelo GitHub. Se o Microsoft Defender sinalizar o programa no seu PC, trata-se de um falso positivo que já foi reportado à Microsoft; por favor, [abra uma issue](https://github.com/tejas5877/TejOS/issues) informando o nome da ameaça.
 
 ## Testes e estabilidade
 
-O WacOS é testado no PC do autor após cada alteração, e o [registro de alterações](docs/registro-mudancas.txt) (em português) documenta o que foi modificado, como foi verificado e o que ainda não foi testado. Alguns dos testes:
+O TejOS é testado no PC do autor após cada alteração, e o [registro de alterações](docs/registro-mudancas.txt) (em português) documenta o que foi modificado, como foi verificado e o que ainda não foi testado. Alguns dos testes:
 
 - **Teste de estresse** (15 a 30 minutos): programas de teste abrem, minimizam e fecham janelas continuamente enquanto o Mission Control e o Launchpad são abertos e fechados. A memória, os handles e os objetos GDI/USER do shell são monitorados. Eles aumentam e diminuem com o Mission Control, em vez de crescer continuamente; os aplicativos de teste com a DLL da barra de título mantêm o consumo estável após mais de 60 ciclos.
 - **Watchdog:** o shell reinicia automaticamente se realmente travar. Um falso alarme durante animações intensas (que reiniciava um shell ainda funcional) foi identificado no teste de estresse e corrigido: nenhum reinício nos testes seguintes.
 - **Animações quadro a quadro:** a animação Genie e outras animações do compositor são gravadas com Desktop Duplication (uma captura de tela comum não consegue registrá-las) e verificadas quadro a quadro. Foi assim que a animação Genie "pixelada" foi rastreada até as fatias em degraus e corrigida com fatias trapezoidais.
-- **Barras de título entre atualizações:** as barras de título são carregadas por meio de um pequeno carregador fixo (`WacOSGancho.dll`), portanto atualizar ou reiniciar o WacOS não consome mais os slots limitados de hooks do Windows; testado substituindo a DLL da barra de título três vezes durante uma única sessão de login.
+- **Barras de título entre atualizações:** as barras de título são carregadas por meio de um pequeno carregador fixo (`TejOSGancho.dll`), portanto atualizar ou reiniciar o TejOS não consome mais os slots limitados de hooks do Windows; testado substituindo a DLL da barra de título três vezes durante uma única sessão de login.
 - **Investigação de travamentos:** uma thread de monitoramento grava a pilha de qualquer bloqueio da interface de 1 segundo ou mais em `shell.log`, e o shell e a DLL da barra de título nunca aguardam o disco, o Registro ou outro processo na thread de uma janela. Em um disco ocupado, isso reduziu congelamentos de vários segundos no shell e em aplicativos como Discord e Chrome para apenas alguns milissegundos.
 - **Bugs reportados** no Reddit, GitHub e Discord são reproduzidos sempre que possível (vídeos ajudam bastante!).
 
@@ -214,11 +212,11 @@ Limitações conhecidas: aplicativos executados como administrador não consegue
 
 - **Dynamic Island**: mais atividades (inspiradas no [Atoll](https://github.com/Ebullioscopic/Atoll); nenhum código foi copiado).
 - **Versões assinadas**, para que as heurísticas de antivírus deixem de sinalizar os scripts do instalador.
-- Tem alguma ideia? [Abra uma issue](https://github.com/tejas5877/WacOS/issues).
+- Tem alguma ideia? [Abra uma issue](https://github.com/tejas5877/TejOS/issues).
 
 ## Apoie o projeto
 
-O WacOS é gratuito e desenvolvido no meu tempo livre. Se você gosta do projeto, um café ajuda bastante e mantém as atualizações chegando ☕
+O TejOS é mantido por `tejas5877`, baseado no projeto upstream [WacOS](https://github.com/renzyxx/WacOS) (`renzyxx`).
 
 <a href="https://buymeacoffee.com/renzyx"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="50"></a>
 
@@ -230,12 +228,12 @@ Requer Visual Studio 2022 (ou Build Tools 2022) com a carga de trabalho de C++.
 
 ```
 build.cmd            tudo
-build.cmd shell      somente o shell (WacOSShell.exe: barra de menus, Dock, Spotlight...)
+build.cmd shell      somente o shell (TejOSShell.exe: barra de menus, Dock, Spotlight...)
 build.cmd finder     somente o Finder
-build.cmd janelas    barras de título do Mac para outros aplicativos (WacOSWindow.dll e seu carregador fixo WacOSGancho.dll,
-                     32 e 64 bits, e WacOSTitleBars.exe)
-build.cmd titulos    somente WacOSTitleBars.exe (as barras de título sem o shell)
-tools\empacotar.ps1  pacote do instalador (dist\WacOS-<date>.zip)
+build.cmd janelas    barras de título do Mac para outros aplicativos (TejOSWindow.dll e seu carregador fixo TejOSGancho.dll,
+                     32 e 64 bits, e TejOSTitleBars.exe)
+build.cmd titulos    somente TejOSTitleBars.exe (as barras de título sem o shell)
+tools\empacotar.ps1  pacote do instalador (dist\TejOS-<date>.zip)
 ```
 
 ## Estrutura
@@ -252,14 +250,11 @@ tools\empacotar.ps1  pacote do instalador (dist\WacOS-<date>.zip)
 
 Medido no PC do autor (i9-14900K, RTX 3070 Ti, 3440×1440 a 174 Hz). Em repouso, o shell utiliza cerca de 1% de um núcleo da CPU e nenhum tempo de GPU; com um jogo em primeiro plano (Modo de Jogo ativado), cerca de 2% de um núcleo e nenhum tempo de GPU. Memória: cerca de 350 a 500 MB para o shell (a maior parte corresponde ao índice de arquivos do Spotlight), além de aproximadamente 100 MB para o Finder oculto, que permite abrir janelas do Finder instantaneamente. As animações são executadas de acordo com o ciclo de atualização do monitor, não por temporizadores, e nada fica sendo consultado enquanto o sistema está ocioso. Minimizar uma janela exige cerca de 55 ms de preparação (captura da janela, níveis de detalhe e aproximadamente 400 fatias animadas) antes do início da animação Genie; o restante é executado pela GPU no compositor do Windows.
 
-Em notebooks com duas GPUs, configure `WacOSShell.exe` como **Alto desempenho** em Configurações do Windows > Sistema > Tela > Gráficos. Se as animações ainda apresentarem travamentos, Ajustes do Sistema > Aparência > Transparência e Efeitos > **Reduzir transparência** desativa o desfoque do Liquid Glass, o efeito mais pesado.
+Em notebooks com duas GPUs, configure `TejOSShell.exe` como **Alto desempenho** em Configurações do Windows > Sistema > Tela > Gráficos. Se as animações ainda apresentarem travamentos, Ajustes do Sistema > Aparência > Transparência e Efeitos > **Reduzir transparência** desativa o desfoque do Liquid Glass, o efeito mais pesado.
 
 ## Contribuindo
 
-Pull requests são bem-vindos, mas a lista de contribuidores é para quem realmente constrói o WacOS: você aparece como
-contribuidor a partir de **pelo menos 10 commits aceitos com alterações significativas** (recursos, correções de bugs,
-portes). Mudanças pequenas e pontuais (erro de digitação, um texto, um ajuste no README) podem entrar num commit meu,
-sem crédito de coautor. Veja o [CONTRIBUTING.md](CONTRIBUTING.md).
+Pull requests são bem-vindos; veja [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Licença
 
@@ -270,14 +265,14 @@ CatmanFan, LuisYeah1234-hub, Isabella Lulamoon, __haeppy), que por sua vez se ba
 da licença do WacOS; o código-fonte dele (com as mudanças no estilo do Mac) vai anexado a cada versão que o inclui.
 Obrigado a todos que tornaram isso possível.
 
-**O WacOS disponibiliza seu código-fonte, mas não é um projeto de código aberto.** Copyright (c) 2026 renzyxx, todos os direitos reservados.
+**O TejOS é baseado no WacOS (código-fonte disponível, não aberto).** Copyright (c) 2026 renzyxx, todos os direitos reservados.
 
 Consulte [LICENSE](LICENSE) para conhecer os termos completos.
 
-- ✅ Você pode ler o código, compilá-lo e executar o WacOS nos seus próprios PCs para uso pessoal, além de enviar pull requests.
-- ❌ Você não pode copiar o código (ou partes dele) para outro projeto, redistribuir o WacOS (reuploads, espelhos, repacotamentos ou versões modificadas) nem utilizá-lo comercialmente sem autorização por escrito.
+- ✅ Você pode ler o código, compilá-lo e executá-lo nos seus próprios PCs para uso pessoal.
+- ❌ Você não pode copiar o código (ou partes dele) para outro projeto, redistribuir comercialmente nem remover os avisos originais sem autorização por escrito.
 
-Deseja utilizar algo do WacOS em seu próprio projeto ou fazer uma adaptação? Abra uma issue e peça autorização primeiro.
+Baseado no projeto upstream [WacOS](https://github.com/renzyxx/WacOS).
 
 Os ícones, fontes, sons e papéis de parede da Apple, assim como os pacotes de ícones e cursores de terceiros incluídos no pacote de lançamento, não estão cobertos pela licença: eles pertencem aos seus respectivos proprietários e são incluídos somente para uso pessoal. Um mod do Windhawk em `docs/windhawk/bloqueio-sequoia/` é derivado de código GPL-3.0 e mantém essa licença.
 

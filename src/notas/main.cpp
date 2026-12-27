@@ -1581,7 +1581,7 @@ bool AgeEscrita(int id) {
     if (id >= 201 && id <= 206) { bool ch = editor::Transform(kinds[id - 200]); Log(L"escrita %d: %ls", id - 200, ch ? L"mudou" : L"nada a mudar"); FocusEditor(); return true; }
     if (id == 220) {  // os Ajustes do Sistema na página Apple Intelligence e Siri (ao lado deste exe)
         wchar_t exe[MAX_PATH]; GetModuleFileNameW(nullptr, exe, MAX_PATH);
-        std::wstring aj = exe; aj = aj.substr(0, aj.find_last_of(L'\\')) + L"\\WacOSSettings.exe";
+        std::wstring aj = exe; aj = aj.substr(0, aj.find_last_of(L'\\')) + L"\\TejOSSettings.exe";
         ShellExecuteW(nullptr, L"open", aj.c_str(), L"--pagina=inteligencia", nullptr, SW_SHOWNORMAL);
         return true;
     }
@@ -1723,7 +1723,7 @@ bool ShellInFront() {
     bool r = false;
     if (ph) {
         wchar_t path[MAX_PATH]; DWORD n = MAX_PATH;
-        if (QueryFullProcessImageNameW(ph, 0, path, &n)) { const wchar_t* b = wcsrchr(path, L'\\'); r = b && (!_wcsicmp(b + 1, L"WacOSShell.exe") || !_wcsicmp(b + 1, L"Shell.exe")); }
+        if (QueryFullProcessImageNameW(ph, 0, path, &n)) { const wchar_t* b = wcsrchr(path, L'\\'); r = b && (!_wcsicmp(b + 1, L"TejOSShell.exe") || !_wcsicmp(b + 1, L"WacOSShell.exe") || !_wcsicmp(b + 1, L"Shell.exe")); }
         CloseHandle(ph);
     }
     return r;

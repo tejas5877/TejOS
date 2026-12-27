@@ -1,13 +1,14 @@
-﻿# Remove o WacOS instalado pelo instalar.ps1: fecha o Shell (devolvendo a barra do Windows), tira o
+﻿# Remove o TejOS instalado pelo instalar.ps1: fecha o Shell (devolvendo a barra do Windows), tira o
 # início automático, o atalho, as fontes que o instalador colocou e a pasta dos programas.
 # Seus ajustes (%APPDATA%\Shell) só saem se você disser que sim.
 $ErrorActionPreference = 'Continue'
-$dest = Join-Path $env:LOCALAPPDATA 'Programs\WacOS'
+$dest = Join-Path $env:LOCALAPPDATA 'Programs\TejOS'
+if (-not (Test-Path $dest) -and (Test-Path (Join-Path $env:LOCALAPPDATA 'Programs\WacOS'))) { $dest = Join-Path $env:LOCALAPPDATA 'Programs\WacOS' }
 $log  = Join-Path $dest 'instalacao.log'
 function Pergunta($texto) { (Read-Host "$texto (s/n)").Trim().ToLower().StartsWith('s') }
 
-Write-Host "WacOS - desinstalar`n"
-if (-not (Pergunta "Remover o WacOS de $dest?")) { exit }
+Write-Host "TejOS - desinstalar`n"
+if (-not (Pergunta "Remover o TejOS de $dest?")) { exit }
 
 # as chamadas do Windows (fechar o Shell, devolver as janelas, cursor) são feitas pelo próprio WacOSShell.exe (modo
 # ajudante, src\shell\ajudante.cpp), sem C# embutido no script (o antivírus estranhava)
@@ -20,22 +21,24 @@ function Ajudante([string[]]$lista) {
     }
     return $null
 }
-$ajudante = Ajudante @((Join-Path $dest 'bin\WacOSShell.exe'), (Join-Path $PSScriptRoot 'bin\WacOSShell.exe'), (Join-Path $PSScriptRoot '..\bin\WacOSShell.exe'))
+$ajudante = Ajudante @((Join-Path $dest 'bin\TejOSShell.exe'), (Join-Path $dest 'bin\WacOSShell.exe'), (Join-Path $PSScriptRoot 'bin\TejOSShell.exe'), (Join-Path $PSScriptRoot '..\bin\TejOSShell.exe'))
 if ($ajudante -and -not $ajudante.StartsWith($dest)) {  # o do pacote: copiado para fora, a pasta da instalação sai no fim
-    $c = Join-Path $env:TEMP 'WacOSShell-ajudante.exe'; Copy-Item $ajudante $c -Force; $ajudante = $c
+    $c = Join-Path $env:TEMP 'TejOSShell-ajudante.exe'; Copy-Item $ajudante $c -Force; $ajudante = $c
 }
-if (Get-Process WacOSShell -ErrorAction SilentlyContinue) {
+if (Get-Process TejOSShell, WacOSShell -ErrorAction SilentlyContinue) {
     if ($ajudante) { Start-Process $ajudante -ArgumentList '--sair' -Wait }
-    for ($i = 0; $i -lt 40 -and (Get-Process WacOSShell -ErrorAction SilentlyContinue); $i++) { Start-Sleep -Milliseconds 500 }
+    for ($i = 0; $i -lt 40 -and (Get-Process TejOSShell, WacOSShell -ErrorAction SilentlyContinue); $i++) { Start-Sleep -Milliseconds 500 }
 }
-if (Get-Process WacOSShell -ErrorAction SilentlyContinue) { Write-Host 'O Shell não fechou: feche com Ctrl+Alt+Shift+F12 e rode de novo.'; Read-Host 'Enter para sair'; exit }
+if (Get-Process TejOSShell, WacOSShell -ErrorAction SilentlyContinue) { Write-Host 'O Shell não fechou: feche com Ctrl+Alt+Shift+F12 e rode de novo.'; Read-Host 'Enter para sair'; exit }
 
-# Só as barras de título (WacOSTitleBars, instalação sem o Shell): sai devolvendo as janelas ao Windows
-if (Get-Process WacOSTitleBars -ErrorAction SilentlyContinue) {
-    $tb = Join-Path $dest 'bin\WacOSTitleBars.exe'
-    if (Test-Path $tb) { Start-Process $tb -ArgumentList '--sair' -Wait }
-    for ($i = 0; $i -lt 20 -and (Get-Process WacOSTitleBars -ErrorAction SilentlyContinue); $i++) { Start-Sleep -Milliseconds 250 }
-    Get-Process WacOSTitleBars -ErrorAction SilentlyContinue | Stop-Process -Force
+# Só as barras de título (TejOSTitleBars / WacOSTitleBars, instalação sem o Shell): sai devolvendo as janelas ao Windows
+foreach ($tbName in 'TejOSTitleBars', 'WacOSTitleBars') {
+    if (Get-Process $tbName -ErrorAction SilentlyContinue) {
+        $tb = Join-Path $dest "bin\$tbName.exe"
+        if (Test-Path $tb) { Start-Process $tb -ArgumentList '--sair' -Wait }
+        for ($i = 0; $i -lt 20 -and (Get-Process $tbName -ErrorAction SilentlyContinue); $i++) { Start-Sleep -Milliseconds 250 }
+        Get-Process $tbName -ErrorAction SilentlyContinue | Stop-Process -Force
+    }
 }
 
 # Janelas dos apps com a barra do Mac: o Shell manda cada uma voltar ao normal ao sair, mas com pouco tempo
@@ -45,7 +48,10 @@ if ($ajudante) {
     $sobrou = (Start-Process $ajudante -ArgumentList '--desfazer-janelas' -Wait -PassThru).ExitCode
     if ($sobrou -gt 0) { Write-Host "$sobrou janela(s) não responderam (app travado): voltam ao normal quando o app for fechado e aberto de novo." }
 }
-Get-Process WacOSFinder, WacOSSettings, WacOSActivityMonitor, WacOSTerminal, WacOSCalculator, WacOSNotes, WacOSScreenshot, WacOSWindow32Host,
+Get-Process TejOSFinder, TejOSSettings, TejOSActivityMonitor, TejOSTerminal, TejOSCalculator, TejOSNotes, TejOSScreenshot,
+            TejOSPreview, TejOSReminders, TejOSCalendar, TejOSTextEdit, TejOSClock, TejOSWeather, TejOSContacts, TejOSPhotos,
+            TejOSTimeMachine, TejOSMusic, TejOSQuickTime, TejOSForceQuit,
+            WacOSFinder, WacOSSettings, WacOSActivityMonitor, WacOSTerminal, WacOSCalculator, WacOSNotes, WacOSScreenshot, WacOSWindow32Host,
             WacOSPreview, WacOSReminders, WacOSCalendar, WacOSTextEdit, WacOSClock, WacOSWeather, WacOSContacts, WacOSPhotos,
             WacOSTimeMachine, WacOSMusic, WacOSQuickTime, WacOSForceQuit -ErrorAction SilentlyContinue | Stop-Process -Force
 if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process explorer.exe }
@@ -60,12 +66,17 @@ if ($antes -match '=(.+)$') {
     Write-Host 'Barra do Windows nos outros monitores devolvida.'
 }
 
+Unregister-ScheduledTask -TaskName 'TejOS' -Confirm:$false -ErrorAction SilentlyContinue
+Unregister-ScheduledTask -TaskName 'TejOS Title Bars' -Confirm:$false -ErrorAction SilentlyContinue
 Unregister-ScheduledTask -TaskName 'WacOS' -Confirm:$false -ErrorAction SilentlyContinue
 Unregister-ScheduledTask -TaskName 'SequoiaShell' -Confirm:$false -ErrorAction SilentlyContinue  # nome antigo
 Unregister-ScheduledTask -TaskName 'WacOS Title Bars' -Confirm:$false -ErrorAction SilentlyContinue  # só as barras de título
 # pastas voltam a abrir no Explorador (desfaz o --padrao on)
-$finder = Join-Path $dest 'bin\WacOSFinder.exe'
+$finder = Join-Path $dest 'bin\TejOSFinder.exe'
+if (-not (Test-Path $finder)) { $finder = Join-Path $dest 'bin\WacOSFinder.exe' }
 if (Test-Path $finder) { Start-Process $finder -ArgumentList '--quieto', '--padrao', 'off' -Wait }
+Remove-Item (Join-Path ([Environment]::GetFolderPath('Programs')) 'TejOS.lnk') -ErrorAction SilentlyContinue
+Remove-Item (Join-Path ([Environment]::GetFolderPath('Programs')) 'TejOS') -Recurse -Force -ErrorAction SilentlyContinue  # atalhos dos apps avulsos
 Remove-Item (Join-Path ([Environment]::GetFolderPath('Programs')) 'WacOS.lnk') -ErrorAction SilentlyContinue
 Remove-Item (Join-Path ([Environment]::GetFolderPath('Programs')) 'WacOS') -Recurse -Force -ErrorAction SilentlyContinue  # atalhos dos apps avulsos
 
@@ -124,15 +135,16 @@ if (Test-Path $log) {
     }
 }
 Remove-Item 'HKCU:\Software\ShellProprio' -Recurse -Force -ErrorAction SilentlyContinue  # cores das barras e opções da DLL das janelas
-Remove-Item 'HKCU:\Software\Classes\AppUserModelId\WacOS.Atualizacao' -Recurse -Force -ErrorAction SilentlyContinue  # remetente do aviso de atualização
+Remove-Item 'HKCU:\Software\Classes\AppUserModelId\TejOS.Atualizacao' -Recurse -Force -ErrorAction SilentlyContinue  # remetente do aviso de atualização
+Remove-Item 'HKCU:\Software\Classes\AppUserModelId\WacOS.Atualizacao' -Recurse -Force -ErrorAction SilentlyContinue
 # QuickTime registrado como app de vídeo (tools\quicktime-registrar.ps1)
 $qr = Join-Path $dest 'tools\quicktime-registrar.ps1'; if (Test-Path $qr) { & $qr -Desfazer }
 # Música registrado como app de áudio (tools\musica-registrar.ps1): sai de "Abrir com" e dos apps padrão
 $mr = Join-Path $dest 'tools\musica-registrar.ps1'
 if (Test-Path $mr) { & $mr -Desfazer } else {
     foreach ($e in '.mp3', '.m4a', '.flac', '.wav', '.aac', '.ogg', '.wma', '.aif', '.aiff', '.opus') { Remove-ItemProperty "HKCU:\Software\Classes\$e\OpenWithProgids" -Name 'SequoiaMusic.Audio' -ErrorAction SilentlyContinue }
-    Remove-Item 'HKCU:\Software\Classes\SequoiaMusic.Audio', 'HKCU:\Software\Classes\Applications\WacOSMusic.exe', 'HKCU:\Software\SequoiaShell\Musica' -Recurse -ErrorAction SilentlyContinue
-    Remove-ItemProperty 'HKCU:\Software\RegisteredApplications' -Name 'Música (Sequoia)', 'WacOS Music' -ErrorAction SilentlyContinue
+    Remove-Item 'HKCU:\Software\Classes\SequoiaMusic.Audio', 'HKCU:\Software\Classes\Applications\TejOSMusic.exe', 'HKCU:\Software\Classes\Applications\WacOSMusic.exe', 'HKCU:\Software\SequoiaShell\Musica' -Recurse -ErrorAction SilentlyContinue
+    Remove-ItemProperty 'HKCU:\Software\RegisteredApplications' -Name 'Música (Sequoia)', 'WacOS Music', 'TejOS Music' -ErrorAction SilentlyContinue
 }
 Remove-Item $dest -Recurse -Force -ErrorAction SilentlyContinue
 if (Test-Path $dest) { Write-Host "Alguns arquivos estavam em uso; apague $dest depois de reiniciar o PC." }
@@ -144,12 +156,12 @@ if ((Test-Path $cfg) -and (Pergunta "Apagar também os seus ajustes ($cfg)?")) {
 # e eles continuavam aparecendo depois de desinstalar; também sobram pastas e chaves de versões antigas.
 Add-Type -AssemblyName System.Windows.Forms
 $resp = [System.Windows.Forms.MessageBox]::Show(
-    "Limpar também o cache de ícones e miniaturas do Windows e o que sobrou do WacOS?`n`n" +
+    "Limpar também o cache de ícones e miniaturas do Windows e o que sobrou do TejOS?`n`n" +
     "- cache de ícones e de miniaturas (o Windows refaz sozinho; ícones do Mac que ficaram presos somem)`n" +
-    "- pastas de versões antigas (Sequoia Shell), do Finder e de binários antigos`n" +
-    "- chaves do registro do WacOS que sobraram`n`n" +
+    "- pastas de versões antigas (WacOS, Sequoia Shell), do Finder e de binários antigos`n" +
+    "- chaves do registro do TejOS que sobraram`n`n" +
     "A área de trabalho e a barra de tarefas do Windows piscam por alguns segundos.",
-    'WacOS - limpeza', [System.Windows.Forms.MessageBoxButtons]::YesNo, [System.Windows.Forms.MessageBoxIcon]::Question)
+    'TejOS - limpeza', [System.Windows.Forms.MessageBoxButtons]::YesNo, [System.Windows.Forms.MessageBoxIcon]::Question)
 if ($resp -eq [System.Windows.Forms.DialogResult]::Yes) {
     # o Explorador segura os arquivos de cache: fecha, apaga e abre de novo
     Stop-Process -Name explorer -Force -ErrorAction SilentlyContinue
@@ -168,11 +180,12 @@ if ($resp -eq [System.Windows.Forms.DialogResult]::Yes) {
         if (Test-Path $p) { Remove-Item $p -Recurse -Force -ErrorAction SilentlyContinue }
     }
     foreach ($k in 'HKCU:\Software\SequoiaShell', 'HKCU:\Software\Classes\SequoiaMusic.Audio', 'HKCU:\Software\Classes\SequoiaQuickTime.Video',
+                   'HKCU:\Software\Classes\Applications\TejOSMusic.exe', 'HKCU:\Software\Classes\Applications\TejOSQuickTime.exe',
                    'HKCU:\Software\Classes\Applications\WacOSMusic.exe', 'HKCU:\Software\Classes\Applications\WacOSQuickTime.exe',
                    'HKCU:\Software\Classes\Applications\SequoiaMusic.exe', 'HKCU:\Software\Classes\Applications\SequoiaQuickTime.exe') {
         Remove-Item $k -Recurse -Force -ErrorAction SilentlyContinue
     }
-    Write-Host 'Cache de ícones e sobras do WacOS limpos.'
+    Write-Host 'Cache de ícones e sobras do TejOS limpos.'
 }
-Write-Host 'WacOS removido.'
+Write-Host 'TejOS removido.'
 Read-Host 'Enter para fechar'

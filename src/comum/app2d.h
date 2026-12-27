@@ -512,7 +512,7 @@ inline HWND CreateMain(HINSTANCE hi, const wchar_t* cls, const wchar_t* title, W
     if (wnd) { BOOL dark = Dark(); DwmSetWindowAttribute(wnd, 20, &dark, sizeof(dark)); }
     if (wnd && mac && semaforo::Aqua() && barWanted > 0) {  // macOS 27: barra de ferramentas unificada
         BAR = barWanted;
-        SetPropW(wnd, L"WacOSBarraUnificada", (HANDLE)(INT_PTR)std::lround(BAR));
+        SetPropW(wnd, L"TejOSBarraUnificada", (HANDLE)(INT_PTR)std::lround(BAR));
         SetWindowSubclass(wnd, UnifiedSub, 0x55A1, 0);
         SetWindowPos(wnd, nullptr, 0, 0, 0, 0, SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
     }

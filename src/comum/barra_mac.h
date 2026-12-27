@@ -18,9 +18,9 @@ inline bool Ligar() {
     DWORD n = GetModuleFileNameW(nullptr, p, MAX_PATH);
     wchar_t* s = n ? wcsrchr(p, L'\\') : nullptr;
     if (!s || (size_t)(s + 1 - p) + 20 >= MAX_PATH) return false;
-    wcscpy_s(s + 1, MAX_PATH - (s + 1 - p), L"WacOSWindow.dll");
+    wcscpy_s(s + 1, MAX_PATH - (s + 1 - p), L"TejOSWindow.dll");
     HMODULE m = LoadLibraryExW(p, nullptr, LOAD_WITH_ALTERED_SEARCH_PATH);
-    auto f = m ? (BOOL(WINAPI*)())GetProcAddress(m, "WacOSPropria") : nullptr;
+    auto f = m ? (BOOL(WINAPI*)())GetProcAddress(m, "TejOSPropria") : nullptr;
     if (f && f()) st = 1;
     return st == 1;
 }

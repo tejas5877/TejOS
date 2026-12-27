@@ -116,7 +116,7 @@ inline bool GravaChave(int prov, const std::wstring& chave) {
     if (chave.empty()) { DeleteFileW(f.c_str()); return true; }
     CreateDirectoryW(f.substr(0, f.find_last_of(L'\\')).c_str(), nullptr);
     DATA_BLOB in{ (DWORD)(chave.size() * sizeof(wchar_t)), (BYTE*)chave.data() }, out{};
-    if (!CryptProtectData(&in, L"WacOS Siri", nullptr, nullptr, nullptr, CRYPTPROTECT_UI_FORBIDDEN, &out)) return false;
+    if (!CryptProtectData(&in, L"TejOS Siri", nullptr, nullptr, nullptr, CRYPTPROTECT_UI_FORBIDDEN, &out)) return false;
     bool ok = false;
     HANDLE h = CreateFileW(f.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
     if (h != INVALID_HANDLE_VALUE) { DWORD n = 0; ok = WriteFile(h, out.pbData, out.cbData, &n, nullptr) && n == out.cbData; CloseHandle(h); }
@@ -210,7 +210,7 @@ inline bool JLe(const std::string& s, const char* chave, size_t de, std::wstring
 struct Resposta { DWORD status = 0, falha = 0; std::string corpo; };
 inline Resposta Http(const Provedor& pv, const wchar_t* metodo, const std::wstring& caminho, const std::wstring& cabecalhos, const std::string& corpo, DWORD esperaMs = 60000) {
     Resposta r;
-    HINTERNET s = WinHttpOpen(L"WacOS-Siri/1.0", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
+    HINTERNET s = WinHttpOpen(L"TejOS-Siri/1.0", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
     HINTERNET c = s ? WinHttpConnect(s, pv.host, pv.porta, 0) : nullptr;
     HINTERNET q = c ? WinHttpOpenRequest(c, metodo, caminho.c_str(), nullptr, WINHTTP_NO_REFERER, WINHTTP_DEFAULT_ACCEPT_TYPES, pv.porta == 443 ? WINHTTP_FLAG_SECURE : 0) : nullptr;
     if (s) WinHttpSetTimeouts(s, 10000, 10000, 15000, (int)esperaMs);
@@ -322,7 +322,7 @@ inline std::wstring RodaCli(const std::wstring& comando, const std::wstring& per
     SetHandleInformation(inW, HANDLE_FLAG_INHERIT, 0);
     SetHandleInformation(outR, HANDLE_FLAG_INHERIT, 0);
     wchar_t tmp[MAX_PATH]; GetTempPathW(MAX_PATH, tmp);
-    std::wstring dir = std::wstring(tmp) + L"WacOS-Siri";
+    std::wstring dir = std::wstring(tmp) + L"TejOS-Siri";
     CreateDirectoryW(dir.c_str(), nullptr);
     std::wstring cmd = L"cmd.exe /d /c " + comando;
     STARTUPINFOW si{ sizeof(si) }; si.dwFlags = STARTF_USESTDHANDLES | STARTF_USESHOWWINDOW; si.wShowWindow = SW_HIDE;
@@ -373,7 +373,7 @@ inline Gerado Gera(int p, std::wstring modelo, const std::wstring& sistema, cons
     if (pv.fmt == F_CLI) {
         DWORD codigo = 0; bool tempo = false;
         wchar_t tmp[MAX_PATH]; GetTempPathW(MAX_PATH, tmp);
-        std::wstring ultima = std::wstring(tmp) + L"WacOS-Siri\\ultima.txt";
+        std::wstring ultima = std::wstring(tmp) + L"TejOS-Siri\\ultima.txt";
         DeleteFileW(ultima.c_str());
         std::wstring r = RodaCli(pv.caminho, sistema + L"\n\nDo not run commands or edit files.\n\n" + pedido, codigo, tempo);
         HANDLE h = CreateFileW(ultima.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, 0, nullptr);

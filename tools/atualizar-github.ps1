@@ -1,4 +1,4 @@
-﻿# Updates WacOS from GitHub (System Settings > General > Software Update).
+﻿# Updates TejOS from GitHub (System Settings > General > Software Update).
 # Every commit on GitHub builds a new package (GitHub Actions, .github\workflows\build.yml) published as the
 # "latest" release, with bin\versao.txt inside (line 1: the version, e.g. build-12; line 2: the commit; line 3: the date).
 #  -Verificar -Saida <file>: only checks (System Settings calls it when the page opens) and writes one item per line:
@@ -8,22 +8,22 @@
 # Private repository: the GitHub token goes in %APPDATA%\Shell\github-token.txt (read-only is enough).
 param([switch]$Verificar, [string]$Saida = '', [string]$Bin = '')
 $ErrorActionPreference = 'Stop'
-$repo = 'tejas5877/WacOS'
-if (-not $Bin) { $Bin = Join-Path $env:LOCALAPPDATA 'Programs\WacOS\bin' }
+$repo = 'tejas5877/TejOS'
+if (-not $Bin) { $Bin = Join-Path $env:LOCALAPPDATA 'Programs\TejOS\bin' }
 $out = New-Object System.Collections.Generic.List[string]
 
 function Grava { if ($Saida) { Set-Content -Encoding utf8 $Saida $out } }
 function Fim($msg, $espera = 4) { if ($Verificar) { Grava; exit }; Write-Host $msg; Start-Sleep $espera; exit }
 function Erro($msg) { $out.Add("erro=$msg"); Fim $msg 8 }
 
-if (-not $Verificar) { try { $host.UI.RawUI.WindowTitle = 'WacOS - Update' } catch { } }  # sem console na instalação automática em segundo plano
+if (-not $Verificar) { try { $host.UI.RawUI.WindowTitle = 'TejOS - Update' } catch { } }  # sem console na instalação automática em segundo plano
 $atual = ''; $atualSha = ''
 $vf = Join-Path $Bin 'versao.txt'
 if (Test-Path $vf) { $v = @(Get-Content $vf); if ($v.Count -ge 1) { $atual = $v[0].Trim() }; if ($v.Count -ge 2) { $atualSha = $v[1].Trim() } }
 $out.Add("atual=$atual")
-if (-not $Verificar) { Write-Host "Installed WacOS: $(if ($atual) { $atual } else { 'unknown version' })" }
+if (-not $Verificar) { Write-Host "Installed TejOS: $(if ($atual) { $atual } else { 'unknown version' })" }
 
-$h = @{ 'User-Agent' = 'WacOS-atualizador'; 'Accept' = 'application/vnd.github+json' }
+$h = @{ 'User-Agent' = 'TejOS-atualizador'; 'Accept' = 'application/vnd.github+json' }
 $tf = Join-Path $env:APPDATA 'Shell\github-token.txt'
 if (Test-Path $tf) { $h['Authorization'] = 'Bearer ' + (Get-Content $tf -TotalCount 1).Trim() }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
@@ -38,7 +38,7 @@ catch {
     # that): the public release page has the same data. /releases/latest leads to the tag, and
     # /releases/expanded_assets/<tag> lists the .zip with its SHA-256.
     try {
-        $wh = @{ 'User-Agent' = 'WacOS-atualizador' }
+        $wh = @{ 'User-Agent' = 'TejOS-atualizador' }
         $pg = Invoke-WebRequest -UseBasicParsing -Headers $wh -Uri "https://github.com/$repo/releases/latest"
         if ($pg.Content -match "/$repo/releases/expanded_assets/([^""'?#]+)") {
             $tag = $Matches[1]
@@ -56,7 +56,7 @@ catch {
         # No published release yet or GitHub unreachable: keep installed version reported as up to date.
         if ($atual) {
             $out.Add("novo=$atual")
-            Fim 'WacOS is up to date.'
+            Fim 'TejOS is up to date.'
         }
         if ($code -eq 404) { Erro "no release found at github.com/$repo (private repository? put a token in $tf)" }
         Erro "could not reach GitHub ($apiErr)"
@@ -65,7 +65,7 @@ catch {
 $novo = $rel.tag_name
 $out.Add("novo=$novo")
 if ($rel.published_at) { $out.Add("data=$(([datetime]$rel.published_at).ToLocalTime().ToString('dd/MM/yyyy HH:mm'))") }
-if ($atual -and $atual -eq $novo) { Fim 'WacOS is up to date.' }
+if ($atual -and $atual -eq $novo) { Fim 'TejOS is up to date.' }
 
 # what is missing: the commits between the installed version and the new one (else the release notes)
 $msgs = @()
@@ -84,7 +84,7 @@ Write-Host "Latest version: $novo"
 if ($msgs) { Write-Host 'What changes:'; $msgs | Select-Object -First 20 | ForEach-Object { Write-Host "  - $_" } }
 $asset = $rel.assets | Where-Object { $_.name -like '*.zip' } | Select-Object -First 1
 if (-not $asset) { Fim 'The latest release has no .zip package.' 8 }
-$tmp = Join-Path $env:TEMP ('wacos-atualizar-' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
+$tmp = Join-Path $env:TEMP ('tejos-atualizar-' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
 New-Item -ItemType Directory -Force $tmp | Out-Null
 $zip = Join-Path $tmp $asset.name
 Write-Host "Downloading $($asset.name)$(if ($asset.size) { " ($([math]::Round($asset.size / 1MB)) MB)" })..."
@@ -101,23 +101,25 @@ Expand-Archive $zip (Join-Path $tmp 'pacote') -Force
 $script = Get-ChildItem (Join-Path $tmp 'pacote') -Recurse -Filter instalar.ps1 | Select-Object -First 1
 if (-not $script) { Fim 'The package has no instalar.ps1.' 8 }
 Write-Host 'Creating pre-update backup...'
-$backupScript = Join-Path (Split-Path $Bin -Parent) 'tools\backup-wacos.ps1'
+$backupScript = Join-Path (Split-Path $Bin -Parent) 'tools\backup-tejos.ps1'
+if (-not (Test-Path $backupScript)) { $backupScript = Join-Path (Split-Path $Bin -Parent) 'tools\backup-wacos.ps1' }
 if (Test-Path $backupScript) { try { & $backupScript -Label 'pre-update' | Out-Null } catch {} }
 
-Write-Host 'Installing (only the files that changed; WacOS closes and reopens by itself)...'
+Write-Host 'Installing (only the files that changed; TejOS closes and reopens by itself)...'
 # in this same PowerShell, no second PowerShell started on the downloaded file
 & $script.FullName -Atualizar -Silencioso
 Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue
 
 # Preserve local helper scripts from custom repo if configured.
-$repoCfg = Join-Path $env:APPDATA 'Shell\wacos-custom-repo.txt'
+$repoCfg = Join-Path $env:APPDATA 'Shell\tejos-custom-repo.txt'
+if (-not (Test-Path $repoCfg)) { $repoCfg = Join-Path $env:APPDATA 'Shell\wacos-custom-repo.txt' }
 $customRepo = if (Test-Path $repoCfg) { (Get-Content $repoCfg -TotalCount 1).Trim() } else { '' }
 if ($customRepo -and (Test-Path (Join-Path $customRepo 'tools'))) {
     $destTools = Join-Path (Split-Path $Bin -Parent) 'tools'
-    foreach ($tfName in @('atualizar-github.ps1', 'backup-wacos.ps1', 'restore-win11.ps1')) {
+    foreach ($tfName in @('atualizar-github.ps1', 'backup-tejos.ps1', 'backup-wacos.ps1', 'restore-win11.ps1')) {
         $srcTf = Join-Path $customRepo "tools\$tfName"
         if (Test-Path $srcTf) { Copy-Item $srcTf (Join-Path $destTools $tfName) -Force }
     }
 }
 
-Fim "Done: WacOS $novo installed."
+Fim "Done: TejOS $novo installed."

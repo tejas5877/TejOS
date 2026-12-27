@@ -344,7 +344,7 @@ Page Energia() {
     // Modo Jogo do Mac (shell\jogo.cpp): jogo na frente → o Shell desliga o que mais pesa até o jogo fechar
     p.groups.push_back(G({ Toggle(L"Modo Jogo", [] { return Setting(L"modo_jogo", L"1") != L"0"; },
                                   [](bool v) { SetSetting(L"modo_jogo", v ? L"1" : L"0"); },
-                                  L"Quando um jogo vem para a frente, o WacOS desliga o vidro real, os efeitos que acompanham o mouse e os Cantos Ativos e passa a usar menos processador, até o jogo fechar. Jogos que não forem reconhecidos podem ser postos em jogos.txt, na pasta de ajustes.") }));
+                                  L"Quando um jogo vem para a frente, o TejOS desliga o vidro real, os efeitos que acompanham o mouse e os Cantos Ativos e passa a usar menos processador, até o jogo fechar. Jogos que não forem reconhecidos podem ser postos em jogos.txt, na pasta de ajustes.") }));
     p.groups.push_back(Plain(Buttons({ { L"Opções de Energia…", [] { OpenUri(L"ms-settings:powersleep"); } } })));
     return p;
 }
@@ -481,11 +481,11 @@ Page Atualizacao() {
     rows.push_back(Value(L"Versão instalada", u.atual.empty() ? (u.state == 2 ? Tr(L"desconhecida") : Tr(L"Procurando…")) : u.atual));
     rows.push_back(Value(L"Versão mais nova", u.state == 1 ? Tr(L"Procurando…") : !u.erro.empty() ? u.erro : u.novo + (u.data.empty() ? L"" : L" (" + u.data + L")")));
     if (tem) {
-        std::wstring label = u.faltam.empty() ? Tr(L"Há uma versão nova do WacOS.")
+        std::wstring label = u.faltam.empty() ? Tr(L"Há uma versão nova do TejOS.")
                            : std::to_wstring(u.faltam.size()) + (u.faltam.size() == 1 ? Tr(L" mudança para instalar.") : Tr(L" mudanças para instalar."));
         rows.push_back(Button(label, L"Atualizar Agora", [] {
             // o instalador do WacOS (WacOSSetup.exe, na pasta da instalação): baixa, confere e instala, com janela própria
-            std::wstring setup = BinDir().substr(0, BinDir().find_last_of(L'\\')) + L"\\WacOSSetup.exe";
+            std::wstring setup = BinDir().substr(0, BinDir().find_last_of(L'\\')) + L"\\TejOSSetup.exe";
             if (GetFileAttributesW(setup.c_str()) != INVALID_FILE_ATTRIBUTES) {
                 ShellExecuteW(nullptr, L"open", setup.c_str(), L"--atualizar", nullptr, SW_SHOWNORMAL);
                 return;
@@ -494,15 +494,15 @@ Page Atualizacao() {
             STARTUPINFOW si{ sizeof(si) }; PROCESS_INFORMATION pi{};
             if (CreateProcessW(nullptr, cmd.data(), nullptr, nullptr, FALSE, CREATE_NEW_CONSOLE, nullptr, nullptr, &si, &pi)) { CloseHandle(pi.hThread); CloseHandle(pi.hProcess); }
         }));
-    } else if (u.state == 2 && u.erro.empty()) rows.push_back(Note(Tr(L"O WacOS está atualizado.")));
+    } else if (u.state == 2 && u.erro.empty()) rows.push_back(Note(Tr(L"O TejOS está atualizado.")));
     rows.push_back(Button(L"Confere de novo no GitHub.", L"Procurar Atualizações", [] { { std::lock_guard<std::mutex> lk(g_updMu); g_upd.state = 0; } aj::Rebuild(); }));
-    p.groups.push_back(G(rows, L"WacOS"));
+    p.groups.push_back(G(rows, L"TejOS"));
     p.groups.push_back(G({ Toggle(L"Avisar quando houver atualização", [] { return Setting(L"avisar_atualizacao", L"1") != L"0"; },
                                   [](bool v) { SetSetting(L"avisar_atualizacao", v ? L"1" : L"0"); },
-                                  L"O WacOS confere o GitHub ao entrar e a cada 6 horas e mostra uma notificação quando sai uma versão nova."),
+                                  L"O TejOS confere o GitHub ao entrar e a cada 6 horas e mostra uma notificação quando sai uma versão nova."),
                            Toggle(L"Instalar atualizações automaticamente", [] { return Setting(L"atualizacao_automatica", L"0") != L"0"; },
                                   [](bool v) { SetSetting(L"atualizacao_automatica", v ? L"1" : L"0"); },
-                                  L"Quando sai uma versão nova no GitHub, o WacOS baixa e instala sozinho, mantendo seus ajustes. Ele fecha e abre de novo para aplicar.") }));
+                                  L"Quando sai uma versão nova no GitHub, o TejOS baixa e instala sozinho, mantendo seus ajustes. Ele fecha e abre de novo para aplicar.") }));
     if (tem && !u.faltam.empty()) {
         std::vector<Row> ch;
         for (size_t k = 0; k < u.faltam.size() && k < 15; k++) ch.push_back(Note(L"• " + u.faltam[k]));
@@ -563,7 +563,7 @@ static DWORD RunHidden(std::wstring cmd, DWORD waitMs = 15000) {
     CloseHandle(pi.hThread); CloseHandle(pi.hProcess);
     return code;
 }
-static bool ShellAutoStart() { return RunHidden(L"schtasks.exe /Query /TN WacOS", 5000) == 0; }
+static bool ShellAutoStart() { return RunHidden(L"schtasks.exe /Query /TN TejOS", 5000) == 0; }
 // A chave "Abrir ao entrar no Windows" lia o estado rodando o schtasks.exe A CADA DESENHO da linha (13-33 ms por
 // processo, medido em 20/11/2026): rolar a página Geral até o fim, onde ela fica, travava a rolagem (cada quadro
 // esperava um processo). Agora o estado é lido uma vez, numa thread, e guardado; o clique muda o guardado na hora.
@@ -580,12 +580,12 @@ static void SetShellAutoStartAsync(bool on) {
     std::thread([on] { SetShellAutoStart(on); g_autoStart = ShellAutoStart() ? 1 : 0; aj::Rebuild(); }).detach();
 }
 static void SetShellAutoStart(bool on) {
-    if (!on) { RunHidden(L"schtasks.exe /Delete /TN WacOS /F"); return; }
+    if (!on) { RunHidden(L"schtasks.exe /Delete /TN TejOS /F"); RunHidden(L"schtasks.exe /Delete /TN WacOS /F"); return; }
     // texto entre aspas simples do PowerShell: a aspa simples dobra (pasta de um usuário como O'Brien)
     auto lit = [](std::wstring s) { for (size_t i = 0; (i = s.find(L'\'', i)) != std::wstring::npos; i += 2) s.insert(i, 1, L'\''); return L"'" + s + L"'"; };
-    std::wstring exe = BinDir() + L"\\WacOSShell.exe";
+    std::wstring exe = BinDir() + L"\\TejOSShell.exe";
     // ao fazer logon, só para este usuário, sem administrador (o schtasks /SC ONLOGON pediria administrador)
-    std::wstring ps = L"$u = $env:USERDOMAIN + '\\' + $env:USERNAME; Register-ScheduledTask -TaskName WacOS -Force "
+    std::wstring ps = L"$u = $env:USERDOMAIN + '\\' + $env:USERNAME; Unregister-ScheduledTask -TaskName WacOS -Confirm:$false -ErrorAction SilentlyContinue; Register-ScheduledTask -TaskName TejOS -Force "
                       L"-Action (New-ScheduledTaskAction -Execute " + lit(exe) + L" -WorkingDirectory " + lit(BinDir()) + L") "
                       L"-Trigger (New-ScheduledTaskTrigger -AtLogOn -User $u) "
                       L"-Settings (New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit ([TimeSpan]::Zero) -Priority 4 -MultipleInstances IgnoreNew) "
@@ -613,7 +613,7 @@ static bool ShellDoWindows() {
     wchar_t b[1024]; DWORD cb = sizeof(b);
     if (RegGetValueW(HKEY_CURRENT_USER, WINLOGON_K, L"Shell", RRF_RT_REG_SZ, nullptr, b, &cb) != ERROR_SUCCESS) return false;
     std::wstring v = b; for (auto& c : v) c = (wchar_t)towlower(c);
-    return v.find(L"wacosshell.exe") != std::wstring::npos || v.find(L"sequoiashell.exe") != std::wstring::npos;
+    return v.find(L"tejosshell.exe") != std::wstring::npos || v.find(L"wacosshell.exe") != std::wstring::npos || v.find(L"sequoiashell.exe") != std::wstring::npos;
 }
 // O valor que já estava lá (outro shell personalizado do usuário) fica guardado em winlogon_shell_antes e volta ao
 // desligar; antes ele era sobrescrito e, ao desligar, apagado. Desligar só mexe no valor quando ele é o do WacOS.
@@ -626,12 +626,12 @@ static void SetShellDoWindows(bool on) {
         SetSetting(L"winlogon_shell_antes", L"");
         return;
     }
-    std::wstring exe = BinDir() + L"\\WacOSShell.exe";
+    std::wstring exe = BinDir() + L"\\TejOSShell.exe";
     if (GetFileAttributesW(exe.c_str()) == INVALID_FILE_ATTRIBUTES) return;
     int r = MessageBoxW(GetActiveWindow(),
-        Tr(L"No próximo login, o WacOS abre no lugar da área de trabalho do Windows, antes do Explorador, sem a tela do Windows "
+        Tr(L"No próximo login, o TejOS abre no lugar da área de trabalho do Windows, antes do Explorador, sem a tela do Windows "
            L"aparecer antes. O Explorador continua rodando no fundo.\n\nSe algo der errado, aperte Ctrl+Alt+Shift+F11 para voltar ao "
-           L"Explorador, ou desligue esta opção. Desinstalar o WacOS também desfaz isso."),
+           L"Explorador, ou desligue esta opção. Desinstalar o TejOS também desfaz isso."),
         Tr(L"Abrir no lugar da área de trabalho do Windows?"), MB_OKCANCEL | MB_ICONQUESTION | MB_DEFBUTTON2);
     if (r != IDOK) return;
     if (!ShellDoWindows()) {  // o que estava antes (vazio = o do Windows)
@@ -644,15 +644,15 @@ static void SetShellDoWindows(bool on) {
 }
 static void TurnShellOff() {
     int r = MessageBoxW(GetActiveWindow(),
-        Tr(L"O WacOS vai fechar agora e não vai mais abrir ao entrar no Windows. A barra de tarefas e o "
+        Tr(L"O TejOS vai fechar agora e não vai mais abrir ao entrar no Windows. A barra de tarefas e o "
            L"Explorador do Windows voltam como antes, e as pastas voltam a abrir no Explorador.\n\n"
-           L"Para usar de novo: abra \"WacOS\" no Menu Iniciar."),
-        Tr(L"Desligar o WacOS?"), MB_OKCANCEL | MB_ICONQUESTION | MB_DEFBUTTON2);
+           L"Para usar de novo: abra \"TejOS\" no Menu Iniciar."),
+        Tr(L"Desligar o TejOS?"), MB_OKCANCEL | MB_ICONQUESTION | MB_DEFBUTTON2);
     if (r != IDOK) return;
     SetShellAutoStart(false);
     g_autoStart = 0;
     SetShellDoWindows(false);  // o próximo login volta a abrir o Explorador
-    RunHidden(L"\"" + BinDir() + L"\\WacOSFinder.exe\" --padrao off --quieto");  // pastas voltam para o Explorador
+    RunHidden(L"\"" + BinDir() + L"\\TejOSFinder.exe\" --padrao off --quieto");  // pastas voltam para o Explorador
     SetSetting(L"finder_padrao", L"0");
     SetSetting(L"finder_volta", L"1");  // o Shell, ao abrir de novo, religa o Finder (issue #1: o Win+E ficava no Explorador)
     if (HWND h = FindWindowW(L"ShellMensagens", nullptr)) PostMessageW(h, WM_HOTKEY, 1, 0);  // o mesmo do "sair do Shell"
@@ -703,7 +703,7 @@ Page Geral() {
                      });
     lang.icon = 0xE774; lang.iconColor = C_BLUE;
     p.groups.push_back(G({ lang, Note(L"O Shell muda na hora. Os apps abertos (Finder, Notas, Terminal…) mudam ao serem reabertos.") },
-                         L"Idioma do WacOS"));
+                         L"Idioma do TejOS"));
     p.groups.push_back(G({ Uri(L"Idioma e Região", L"ms-settings:regionlanguage", 0xE774, C_BLUE),
                            Link(L"Data e Hora", [] { Push(L"Data e Hora", DataHora); }, 0xE787, C_BLUE) }));
     p.groups.push_back(G({ Uri(L"Compartilhamento", L"ms-settings:sharedexperiences", 0xE72D, C_GRAY),
@@ -714,11 +714,11 @@ Page Geral() {
                                   [](bool on) {
                                       SetSetting(L"finder_padrao", on ? L"1" : L"0");
                                       // numa thread: o Finder grava no Registro e o Ajustes esperava até 15 s parado
-                                      std::thread([on] { RunHidden(L"\"" + BinDir() + L"\\WacOSFinder.exe\" --quieto --padrao " + (on ? L"on" : L"off")); }).detach();
+                                      std::thread([on] { RunHidden(L"\"" + BinDir() + L"\\TejOSFinder.exe\" --quieto --padrao " + (on ? L"on" : L"off")); }).detach();
                                   }, L"Downloads do navegador, \"Mostrar na pasta\" e o Win+E também"),
                            // Só o Dock e a barra de menus (modo=dock, shell::SoDock): o resto fica com o Windows. Pastas voltam ao
                            // Explorador (o "Abrir pastas no Finder" de antes é guardado e volta no modo completo). Reinicia o Shell.
-                           Popup(L"Modo do WacOS", { L"Completo", L"Só o Dock e a barra de menus" },
+                           Popup(L"Modo do TejOS", { L"Completo", L"Só o Dock e a barra de menus" },
                                  [] { return Setting(L"modo", L"completo") == L"dock" ? 1 : 0; },
                                  [](int i) {
                                      bool dock = i == 1;
@@ -726,10 +726,10 @@ Page Geral() {
                                      if (dock) {
                                          SetSetting(L"finder_padrao_antes", Setting(L"finder_padrao", L"1"));
                                          SetSetting(L"finder_padrao", L"0");
-                                         RunHidden(L"\"" + BinDir() + L"\\WacOSFinder.exe\" --quieto --padrao off");
+                                         RunHidden(L"\"" + BinDir() + L"\\TejOSFinder.exe\" --quieto --padrao off");
                                      } else if (Setting(L"finder_padrao_antes", L"1") == L"1") {
                                          SetSetting(L"finder_padrao", L"1");
-                                         RunHidden(L"\"" + BinDir() + L"\\WacOSFinder.exe\" --quieto --padrao on");
+                                         RunHidden(L"\"" + BinDir() + L"\\TejOSFinder.exe\" --quieto --padrao on");
                                      }
                                      SetSetting(L"modo", dock ? L"dock" : L"completo");
                                      static UINT msg = RegisterWindowMessageW(L"ShellReiniciar");
@@ -738,15 +738,15 @@ Page Geral() {
                                      if (sh) PostMessageW(sh, msg, 0, 0);
                                  }),
                            // reinicia só o Shell (barra, Dock, mesa, vidro): o mesmo do "ShellReiniciar" que a atualização usa
-                           Button(L"Reiniciar o WacOS", L"Reiniciar", [] {
+                           Button(L"Reiniciar o TejOS", L"Reiniciar", [] {
                                static UINT msg = RegisterWindowMessageW(L"ShellReiniciar");
                                HWND sh = FindWindowExW(HWND_MESSAGE, nullptr, L"ShellMensagens", nullptr);
                                if (!sh) sh = FindWindowW(L"ShellMensagens", nullptr);
                                if (sh) PostMessageW(sh, msg, 0, 0);
-                               else ShellExecuteW(nullptr, L"open", (BinDir() + L"\\WacOSShell.exe").c_str(), nullptr, nullptr, SW_SHOWNORMAL);  // o Shell não está rodando: abre
+                               else ShellExecuteW(nullptr, L"open", (BinDir() + L"\\TejOSShell.exe").c_str(), nullptr, nullptr, SW_SHOWNORMAL);  // o Shell não está rodando: abre
                            }, L"Fecha e abre de novo a barra de menus, o Dock, a mesa e o vidro, sem sair do Windows. Os seus apps continuam abertos."),
-                           Button(L"Parar de usar o WacOS", L"Desligar…", [] { TurnShellOff(); },
-                                  L"Fecha o Shell e devolve a barra de tarefas e o Explorador do Windows") }, L"WacOS",
+                           Button(L"Parar de usar o TejOS", L"Desligar…", [] { TurnShellOff(); },
+                                  L"Fecha o Shell e devolve a barra de tarefas e o Explorador do Windows") }, L"TejOS",
                          L"Só o Dock e a barra de menus: a área de trabalho, as pastas, o Alt+Tab, a tecla Windows, a captura de tela e as barras de título ficam com o Windows."));
     return p;
 }
@@ -1353,7 +1353,7 @@ Page AparenciaGolden() {
                                  }) }, L"Janelas"));
     p.groups.push_back(G({ Link(L"Transparência e Efeitos", [] { Push(L"Transparência e Efeitos", TransparenciaEfeitos); }, 0xE790, C_BLUE) }));
     Row tema = TemaRow();
-    tema.label = L"Estilo do WacOS";
+    tema.label = L"Estilo do TejOS";
     if (Setting(L"leopard", L"0") == L"1" && Setting(L"liquid_glass", L"0") != L"1") {
         // Leopard: o Aurora (o papel de parede padrão do 10.5) só como sugestão; trocar de tema nunca muda o papel de
         // parede do usuário (pedido dele), quem troca é este botão
@@ -1387,7 +1387,7 @@ Page AparenciaLeopard() {
                [](bool v) { SetSetting(L"barra_translucida", v ? L"1" : L"0"); Rebuild(); }),
     }));
     Row tema = TemaRow();
-    tema.label = L"Estilo do WacOS";
+    tema.label = L"Estilo do TejOS";
     Row aurora = Button(L"Papel de parede do Leopard", L"Usar o Aurora", UsarAurora, L"Aurora, o papel de parede original do Mac OS X Leopard. Trocar de tema não muda o seu papel de parede.");
     p.groups.push_back(G({ tema, aurora }));
     return p;
@@ -2681,7 +2681,7 @@ Page Teclado() {
         Note(L"Alt esquerdo + Espaço abre o Spotlight. Ctrl esquerdo + Espaço alterna o idioma de entrada."),
         Toggle(L"Evitar conflitos com outros mapeadores", [] { return Setting(L"parar_mapeamentos_externos", L"0") == L"1"; },
                [](bool on) { SetSetting(L"parar_mapeamentos_externos", on ? L"1" : L"0"); }),
-        Note(L"Encerra o Keyboard Manager do PowerToys enquanto o mapeamento do WacOS está ativo. Para reativá-lo, desligue esta opção e reative o módulo no PowerToys. Saia dos scripts do AutoHotkey antes de usar o mapeamento do WacOS.") },
+        Note(L"Encerra o Keyboard Manager do PowerToys enquanto o mapeamento do TejOS está ativo. Para reativá-lo, desligue esta opção e reative o módulo no PowerToys. Saia dos scripts do AutoHotkey antes de usar o mapeamento do TejOS.") },
         L"Mapeamento do Teclado"));
     return p;
 }
@@ -2727,18 +2727,18 @@ static void ReiniciaShell() {
 }
 Page Experimental() {
     Page p;
-    p.groups.push_back(Plain(Hero(0xE945, C_ORANGE, L"Experimental", L"Recursos que ainda estão em teste. Podem mudar ou ter falhas: ligue para experimentar e conte o que achou no GitHub do WacOS.")));
+    p.groups.push_back(Plain(Hero(0xE945, C_ORANGE, L"Experimental", L"Recursos que ainda estão em teste. Podem mudar ou ter falhas: ligue para experimentar e conte o que achou no GitHub do TejOS.")));
     // a barra de título do Mac nos programas do Windows (WacOSWindow.dll): ligada por padrão; desligar reinicia o Shell
     Row tit = Toggle(L"Barra de título do Mac em todos os apps", [] { return Setting(L"janelas_mac", L"1") != L"0"; },
                      [](bool v) { SetSetting(L"janelas_mac", v ? L"1" : L"0"); ReiniciaShell(); },
-                     L"Os programas do Windows ganham a barra de título e os três botões do Mac. Ao mudar, o WacOS reinicia (os apps continuam abertos).");
+                     L"Os programas do Windows ganham a barra de título e os três botões do Mac. Ao mudar, o TejOS reinicia (os apps continuam abertos).");
     // Edge, Chrome, Figma, Discord, VS Code...: os três botões do Mac na barra deles; desligado por padrão (22/11/2026)
     Row propria = Toggle(L"Botões do Mac nos apps com barra própria", [] { return Setting(L"barra_mac_propria", L"0") == L"1"; },
                          [](bool v) { SetSetting(L"barra_mac_propria", v ? L"1" : L"0"); },
                          L"Edge, Chrome, Figma, Discord, VS Code e outros apps que desenham a própria barra ganham os botões do Mac no lugar dos do Windows. Vale para as janelas abertas depois de mudar.");
     p.groups.push_back(G({ tit, propria }, L"Janelas"));
     Row shellWin = Toggle(L"Abrir no lugar da área de trabalho do Windows", [] { return ShellDoWindows(); }, [](bool on) { SetShellDoWindows(on); Rebuild(); },
-                          L"O WacOS abre já no login, sem a área de trabalho do Windows piscar antes. Vale no próximo login.");
+                          L"O TejOS abre já no login, sem a área de trabalho do Windows piscar antes. Vale no próximo login.");
     // Issue #159: esconde o nome do Windows no Sobre deste Mac (Ajustes e a janela "Sobre Este Mac")
     Row semWin = Toggle(L"Ocultar menções ao Windows", [] { return Setting(L"ocultar_windows", L"0") == L"1"; },
                         [](bool v) { SetSetting(L"ocultar_windows", v ? L"1" : L"0"); Rebuild(); },
@@ -2751,8 +2751,8 @@ Page Experimental() {
         Row beta = Toggle(L"Usar a edição em Rust", [] { return false; }, [](bool on) {
             if (!on) return;
             int r = MessageBoxW(GetActiveWindow(),
-                Tr(L"O WacOS vai fechar e a versão nova, em Rust, abre no lugar dele, com os mesmos ajustes. Ela também passa a abrir no login. Para voltar, desligue esta opção nos Ajustes dela."),
-                Tr(L"Trocar para o WacOS em Rust?"), MB_OKCANCEL | MB_ICONQUESTION | MB_DEFBUTTON2);
+                Tr(L"O TejOS vai fechar e a versão nova, em Rust, abre no lugar dele, com os mesmos ajustes. Ela também passa a abrir no login. Para voltar, desligue esta opção nos Ajustes dela."),
+                Tr(L"Trocar para o TejOS em Rust?"), MB_OKCANCEL | MB_ICONQUESTION | MB_DEFBUTTON2);
             if (r != IDOK) { Rebuild(); return; }
             wchar_t loc[MAX_PATH] = {};
             GetEnvironmentVariableW(L"LOCALAPPDATA", loc, MAX_PATH);
@@ -2765,7 +2765,7 @@ Page Experimental() {
                 CloseHandle(pi.hThread); CloseHandle(pi.hProcess);  // solto: o Ajustes pode fechar
             }
             Rebuild();
-        }, L"Versão nova do WacOS, reescrita em Rust: mais leve e em teste. Se ela não abrir direito, ou fechar sozinha duas vezes em 10 minutos, o WacOS de sempre volta sozinho.");
+        }, L"Versão nova do TejOS, reescrita em Rust: mais leve e em teste. Se ela não abrir direito, ou fechar sozinha duas vezes em 10 minutos, o TejOS de sempre volta sozinho.");
         std::vector<Row> linhas{ beta };
         // por que voltou sozinho da última vez (WacOSTroca grava ultima_volta= no %APPDATA%\Shell\beta.txt)
         PWSTR ad = nullptr;
@@ -2781,7 +2781,7 @@ Page Experimental() {
                     if (s.rfind(L"ultima_volta=", 0) != 0) continue;
                     std::wstring m = s.substr(13);
                     if (!m.empty() && m != L"pedido do usuário")
-                        linhas.push_back(Note(std::wstring(Tr(L"Da última vez, o WacOS voltou sozinho para a versão de sempre:")) + L" " + Tr(m.c_str()) + L"."));
+                        linhas.push_back(Note(std::wstring(Tr(L"Da última vez, o TejOS voltou sozinho para a versão de sempre:")) + L" " + Tr(m.c_str()) + L"."));
                 }
                 fclose(fp);
             }

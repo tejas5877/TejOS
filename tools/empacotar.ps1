@@ -15,16 +15,16 @@ $root = Split-Path $PSScriptRoot -Parent
 $binCpp = Join-Path $root 'bin'
 $bin  = if ($Bin) { $Bin } else { $binCpp }
 $data = Get-Date -Format 'yyyy-MM-dd'
-$pkg  = Join-Path $root "dist\WacOS"
-$zip  = if ($Zip) { $Zip } else { Join-Path $root "dist\WacOS-$data.zip" }
+$pkg  = Join-Path $root "dist\TejOS"
+$zip  = if ($Zip) { $Zip } else { Join-Path $root "dist\TejOS-$data.zip" }
 if ($Atualizacao) { $SemAjustes = $true }
 
 if (Test-Path $pkg) { Remove-Item $pkg -Recurse -Force }
 New-Item -ItemType Directory -Force "$pkg\bin" | Out-Null
 
 # programas: só o que o Shell usa (bin\ferramentas, bin\obj, logs e cópias .run/.old ficam de fora)
-$progs = 'WacOSShell.exe', 'WacOSFinder.exe', 'WacOSSettings.exe', 'WacOSActivityMonitor.exe', 'WacOSTerminal.exe',
-         'WacOSCalculator.exe', 'WacOSNotes.exe', 'WacOSScreenshot.exe', 'WacOSPreview.exe', 'WacOSReminders.exe', 'WacOSCalendar.exe', 'WacOSTextEdit.exe', 'WacOSClock.exe', 'WacOSWeather.exe', 'WacOSContacts.exe', 'WacOSPhotos.exe', 'WacOSTimeMachine.exe', 'WacOSMusic.exe', 'WacOSQuickTime.exe', 'WacOSForceQuit.exe', 'WacOSTitleBars.exe', 'WacOSWindow.dll', 'WacOSWindow32.dll', 'WacOSGancho.dll', 'WacOSGancho32.dll',
+$progs = 'TejOSShell.exe', 'TejOSFinder.exe', 'TejOSSettings.exe', 'TejOSActivityMonitor.exe', 'TejOSTerminal.exe',
+         'TejOSCalculator.exe', 'TejOSNotes.exe', 'TejOSScreenshot.exe', 'TejOSPreview.exe', 'TejOSReminders.exe', 'TejOSCalendar.exe', 'TejOSTextEdit.exe', 'TejOSClock.exe', 'TejOSWeather.exe', 'TejOSContacts.exe', 'TejOSPhotos.exe', 'TejOSTimeMachine.exe', 'TejOSMusic.exe', 'TejOSQuickTime.exe', 'TejOSForceQuit.exe', 'TejOSTitleBars.exe', 'TejOSWindow.dll', 'TejOSWindow32.dll', 'TejOSGancho.dll', 'TejOSGancho32.dll',
          'DialogoMac.dll', 'DialogoMac32.dll'
 if ($SemSistema) { $progs = $progs | Where-Object { $_ -notlike 'DialogoMac*' } }
 $progs += 'versao.txt'  # a versão (o GitHub Actions grava; o atualizador compara)
@@ -119,7 +119,7 @@ if (-not $SemAjustes) {
 Copy-Item "$root\instalador\*" $pkg
 Copy-Item "$root\LICENSE" "$pkg\LICENSE.txt"  # a licença vai junto com o pacote (não redistribuir)
 # o instalador único (instalar, atualizar, desinstalar), na raiz do pacote: é o que a pessoa abre
-if (Test-Path "$bin\WacOSSetup.exe") { Copy-Item "$bin\WacOSSetup.exe" "$pkg\WacOSSetup.exe" } else { Write-Host 'faltando: bin\WacOSSetup.exe' }
+if (Test-Path "$bin\TejOSSetup.exe") { Copy-Item "$bin\TejOSSetup.exe" "$pkg\TejOSSetup.exe" } else { Write-Host 'faltando: bin\TejOSSetup.exe' }
 if (Test-Path $zip) { Remove-Item $zip }
 
 # nada do pacote leva o nome da conta do Windows (o /DEBUG gravava o caminho do .pdb no WacOSShell.exe):

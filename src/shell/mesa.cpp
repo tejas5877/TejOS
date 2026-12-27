@@ -239,7 +239,7 @@ bool ReadWinlogonShell(std::wstring& out) {
 }
 bool WinlogonIsOurs() {
     std::wstring s;
-    return ReadWinlogonShell(s) && (Lower(s).find(L"wacosshell.exe") != std::wstring::npos || Lower(s).find(L"sequoiashell.exe") != std::wstring::npos);  // o nome velho também
+    return ReadWinlogonShell(s) && (Lower(s).find(L"tejosshell.exe") != std::wstring::npos || Lower(s).find(L"wacosshell.exe") != std::wstring::npos || Lower(s).find(L"sequoiashell.exe") != std::wstring::npos);  // o nome velho também
 }
 
 // Explorador "fantasma": um explorer.exe que ficou com janelas de mesa (WorkerW) sem ser a mesa (não é o
@@ -285,7 +285,7 @@ void StartExplorer(const wchar_t* why, bool fundo = false) {
     // Com o WacOSShell como shell do Windows, o explorer.exe se abre só como janela de pasta. Por alguns
     // segundos o valor volta a ser explorer.exe (ele confere ao abrir) e depois é devolvido.
     std::wstring saved;
-    bool swap = ReadWinlogonShell(saved) && (Lower(saved).find(L"wacosshell.exe") != std::wstring::npos || Lower(saved).find(L"sequoiashell.exe") != std::wstring::npos);
+    bool swap = ReadWinlogonShell(saved) && (Lower(saved).find(L"tejosshell.exe") != std::wstring::npos || Lower(saved).find(L"wacosshell.exe") != std::wstring::npos || Lower(saved).find(L"sequoiashell.exe") != std::wstring::npos);
     if (swap) {
         const wchar_t* ex = L"explorer.exe";
         RegSetKeyValueW(HKEY_CURRENT_USER, WINLOGON, L"Shell", REG_SZ, ex, (DWORD)(wcslen(ex) + 1) * 2);
@@ -998,7 +998,7 @@ void Invalidate(Mon& m) {
 // transparente a lista de ícones do Explorador fica escondida. A janela escondida leva a propriedade abaixo: só as
 // marcadas voltam (ao sair do modo animado, ao fechar a mesa e no vigia, se o Shell cair), e uma mesa sem ícones
 // escolhida pelo usuário no Explorador não é mexida.
-const wchar_t* const PROP_ICONES = L"WacOSEscondeuIcones";
+const wchar_t* const PROP_ICONES = L"TejOSEscondeuIcones";
 template <class F> void ForEachExplorerIconView(F f) {
     DWORD me = GetCurrentProcessId();
     auto in = [&](HWND parent) {

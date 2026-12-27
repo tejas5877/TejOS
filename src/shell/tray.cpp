@@ -198,7 +198,7 @@ static bool OutroShellComBandeja() {
         if (!pid || pid == GetCurrentProcessId()) continue;
         if (HANDLE ph = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid)) {
             wchar_t p[MAX_PATH] = {}; DWORD n = MAX_PATH;
-            bool shell = QueryFullProcessImageNameW(ph, 0, p, &n) && StrStrIW(p, L"WacOSShell") != nullptr;
+            bool shell = QueryFullProcessImageNameW(ph, 0, p, &n) && (StrStrIW(p, L"TejOSShell") != nullptr || StrStrIW(p, L"WacOSShell") != nullptr);
             CloseHandle(ph);
             if (shell) return true;
         }

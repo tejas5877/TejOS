@@ -6,7 +6,8 @@ if (-not $isAdmin) {
     exit 0
 }
 
-$bkDir = Join-Path $env:LOCALAPPDATA 'Programs\WacOS\backups\pc-tuning'
+$bkDir = Join-Path $env:LOCALAPPDATA 'Programs\TejOS\backups\pc-tuning'
+if (-not (Test-Path $bkDir)) { $bkDir = Join-Path $env:LOCALAPPDATA 'Programs\WacOS\backups\pc-tuning' }
 if (Test-Path $bkDir) {
     Get-ChildItem $bkDir -Filter '*.reg' | ForEach-Object {
         reg import $_.FullName 2>$null | Out-Null

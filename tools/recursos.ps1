@@ -9,32 +9,32 @@ New-Item -ItemType Directory -Force $Out | Out-Null
 
 # nome do arquivo | descrição (Gerenciador de Tarefas) | PNG do pacote
 $itens = @(
-    'WacOSShell|WacOS (Menu Bar, Dock and Spotlight)|Launchpad.png',
-    'WacOSFinder|Finder|Finder.png',
-    'WacOSSettings|System Settings|Settings.png',
-    'WacOSActivityMonitor|Activity Monitor|Activity Monitor.png',
-    'WacOSTerminal|Terminal|Terminal.png',
-    'WacOSCalculator|Calculator|Calculator.png',
-    'WacOSNotes|Notes|Notes.png',
-    'WacOSScreenshot|Screenshot|Screenshot.png',
-    'WacOSPreview|Preview|Preview.png',
-    'WacOSReminders|Reminders|Reminders.png',
-    'WacOSCalendar|Calendar|Calendar.png',
-    'WacOSTextEdit|TextEdit|Textedit.png',
-    'WacOSClock|Clock|Clock.png',
-    'WacOSWeather|Weather|Weather.png',
-    'WacOSMusic|Music|Music.png',
-    'WacOSQuickTime|QuickTime Player|QuickTime Player.png',
-    'WacOSForceQuit|Force Quit Applications|Activity Monitor.png',
-    'WacOSContacts|Contacts|Contacts.png',
-    'WacOSPhotos|Photos|Photos.png',
-    'WacOSTimeMachine|Time Machine|Time Machine.png',
-    'WacOSTitleBars|WacOS Title Bars|',
-    'WacOSSetup|WacOS Setup|repo:docs\logo-256.png',
-    'WacOSWindow|WacOS Window Frames|',
-    'WacOSWindow32|WacOS Window Frames (32-bit)|',
-    'WacOSGancho|WacOS Window Frames Loader|',
-    'WacOSGancho32|WacOS Window Frames Loader (32-bit)|'
+    'TejOSShell|TejOS (Menu Bar, Dock and Spotlight)|Launchpad.png',
+    'TejOSFinder|Finder|Finder.png',
+    'TejOSSettings|System Settings|Settings.png',
+    'TejOSActivityMonitor|Activity Monitor|Activity Monitor.png',
+    'TejOSTerminal|Terminal|Terminal.png',
+    'TejOSCalculator|Calculator|Calculator.png',
+    'TejOSNotes|Notes|Notes.png',
+    'TejOSScreenshot|Screenshot|Screenshot.png',
+    'TejOSPreview|Preview|Preview.png',
+    'TejOSReminders|Reminders|Reminders.png',
+    'TejOSCalendar|Calendar|Calendar.png',
+    'TejOSTextEdit|TextEdit|Textedit.png',
+    'TejOSClock|Clock|Clock.png',
+    'TejOSWeather|Weather|Weather.png',
+    'TejOSMusic|Music|Music.png',
+    'TejOSQuickTime|QuickTime Player|QuickTime Player.png',
+    'TejOSForceQuit|Force Quit Applications|Activity Monitor.png',
+    'TejOSContacts|Contacts|Contacts.png',
+    'TejOSPhotos|Photos|Photos.png',
+    'TejOSTimeMachine|Time Machine|Time Machine.png',
+    'TejOSTitleBars|TejOS Title Bars|',
+    'TejOSSetup|TejOS Setup|repo:docs\logo-256.png',
+    'TejOSWindow|TejOS Window Frames|',
+    'TejOSWindow32|TejOS Window Frames (32-bit)|',
+    'TejOSGancho|TejOS Window Frames Loader|',
+    'TejOSGancho32|TejOS Window Frames Loader (32-bit)|'
 )
 
 # .ico com várias resoluções, cada uma guardada como PNG (aceito desde o Vista)
@@ -67,7 +67,7 @@ function Make-Ico([string]$png, [string]$ico) {
 
 foreach ($linha in $itens) {
     $nome, $desc, $png = $linha.Split('|')
-    $ext = if ($nome -like 'WacOSWindow*' -or $nome -like 'WacOSGancho*') { 'dll' } else { 'exe' }
+    $ext = if ($nome -like 'TejOSWindow*' -or $nome -like 'TejOSGancho*') { 'dll' } else { 'exe' }
     $iconLine = ''
     # "repo:<caminho>": um PNG do próprio repositório (o logo do WacOS, docs\logo-256.png) em vez do pacote de ícones
     $pngPath = if ($png -like 'repo:*') { Join-Path (Split-Path $PSScriptRoot -Parent) $png.Substring(5) } elseif ($png) { Join-Path $pack $png } else { '' }
@@ -76,7 +76,7 @@ foreach ($linha in $itens) {
         if (!(Test-Path $ico) -or (Get-Item $ico).LastWriteTime -lt (Get-Item $pngPath).LastWriteTime) { Make-Ico $pngPath $ico }
         $iconLine = "1 ICON `"$nome.ico`""
         # o instalador desenha o logo na barra lateral: o PNG vai embutido (recurso 2, RCDATA)
-        if ($nome -eq 'WacOSSetup') { $iconLine += "`r`n2 RCDATA `"" + ($pngPath -replace '\\', '\\') + "`"" }
+        if ($nome -eq 'TejOSSetup') { $iconLine += "`r`n2 RCDATA `"" + ($pngPath -replace '\\', '\\') + "`"" }
     }
     $rc = @"
 #include <winver.h>
@@ -91,14 +91,14 @@ BEGIN
   BEGIN
     BLOCK "040904B0"
     BEGIN
-      VALUE "CompanyName", "WacOS"
-      VALUE "Comments", "https://github.com/tejas5877/WacOS"
-      VALUE "LegalCopyright", "Copyright (c) 2026 renzyxx. All rights reserved."
+      VALUE "CompanyName", "TejOS"
+      VALUE "Comments", "https://github.com/tejas5877/TejOS"
+      VALUE "LegalCopyright", "Copyright (c) 2026 tejas5877. Based on WacOS (c) 2026 renzyxx."
       VALUE "FileDescription", "$desc"
       VALUE "FileVersion", "1.0.0.0"
       VALUE "InternalName", "$nome"
       VALUE "OriginalFilename", "$nome.$ext"
-      VALUE "ProductName", "WacOS"
+      VALUE "ProductName", "TejOS"
       VALUE "ProductVersion", "1.0.0.0"
     END
   END

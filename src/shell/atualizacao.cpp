@@ -21,7 +21,7 @@
 
 namespace {
 
-const wchar_t* AUMID = L"WacOS.Atualizacao";
+const wchar_t* AUMID = L"TejOS.Atualizacao";
 HWND g_to = nullptr;
 UINT g_msg = 0;
 std::mutex g_mx;
@@ -122,9 +122,9 @@ void atualizacao::Avisar(const std::wstring& title, const std::wstring& body) {
         winrt::Windows::Data::Xml::Dom::XmlDocument doc;
         doc.LoadXml(xml);
         winrt::Windows::UI::Notifications::ToastNotificationManager::CreateToastNotifier(AUMID).Show(winrt::Windows::UI::Notifications::ToastNotification(doc));
-        Log(L"aviso do WacOS: %ls", title.c_str());
+        Log(L"aviso do TejOS: %ls", title.c_str());
     } catch (winrt::hresult_error const& e) {
-        Log(L"aviso do WacOS: notificação recusada (0x%08X %ls)", (unsigned)e.code(), e.message().c_str());
+        Log(L"aviso do TejOS: notificação recusada (0x%08X %ls)", (unsigned)e.code(), e.message().c_str());
     } catch (...) {}
 }
 
@@ -139,7 +139,7 @@ bool atualizacao::Handle(UINT m) {
         shell::SetSetting(L"atualizacao_avisada", novo);
         Log(L"atualização automática: instalando %ls (instalada %ls)", novo.c_str(), atual.c_str());
         Registrar();
-        std::wstring corpo = L"WacOS " + novo + L" " + Tr(L"está sendo instalada automaticamente. O WacOS fecha e abre de novo para aplicar.");
+        std::wstring corpo = L"TejOS " + novo + L" " + Tr(L"está sendo instalada automaticamente. O TejOS fecha e abre de novo para aplicar.");
         std::wstring xml = L"<toast launch=\"atualizacao\"><visual><binding template=\"ToastGeneric\"><text>" + Xml(Tr(L"Atualizações Disponíveis")) +
                            L"</text><text>" + Xml(corpo) + L"</text></binding></visual></toast>";
         try {
@@ -166,8 +166,8 @@ bool atualizacao::Handle(UINT m) {
     shell::SetSetting(L"atualizacao_avisada", novo);
     Log(L"atualização: %ls disponível (instalada %ls, %d mudanças)", novo.c_str(), atual.c_str(), n);
     Registrar();
-    std::wstring corpo = n > 0 ? (L"WacOS " + novo + L" " + Tr(L"está pronto para instalar") + L" (" + std::to_wstring(n) + (n == 1 ? Tr(L" mudança") : Tr(L" mudanças")) + L").")
-                               : (L"WacOS " + novo + L" " + Tr(L"está pronto para instalar") + L".");
+    std::wstring corpo = n > 0 ? (L"TejOS " + novo + L" " + Tr(L"está pronto para instalar") + L" (" + std::to_wstring(n) + (n == 1 ? Tr(L" mudança") : Tr(L" mudanças")) + L").")
+                               : (L"TejOS " + novo + L" " + Tr(L"está pronto para instalar") + L".");
     std::wstring xml = L"<toast launch=\"atualizacao\"><visual><binding template=\"ToastGeneric\"><text>" + Xml(Tr(L"Atualizações Disponíveis")) +
                        L"</text><text>" + Xml(corpo) + L"</text></binding></visual></toast>";
     try {

@@ -63,9 +63,9 @@ inline void Mostra() {
     if (!tf || !d2d) return;
     if (!s.wnd) {
         HINSTANCE hi = GetModuleHandleW(nullptr);
-        WNDCLASSW wc{}; wc.lpfnWndProc = Proc; wc.hInstance = hi; wc.lpszClassName = L"WacOSDica";
+        WNDCLASSW wc{}; wc.lpfnWndProc = Proc; wc.hInstance = hi; wc.lpszClassName = L"TejOSDica";
         RegisterClassW(&wc);
-        s.wnd = CreateWindowExW(WS_EX_LAYERED | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE | WS_EX_TRANSPARENT | WS_EX_TOPMOST, L"WacOSDica", L"",
+        s.wnd = CreateWindowExW(WS_EX_LAYERED | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE | WS_EX_TRANSPARENT | WS_EX_TOPMOST, L"TejOSDica", L"",
                                 WS_POPUP, 0, 0, 10, 10, nullptr, nullptr, hi, nullptr);
         if (!s.wnd) return;
     }

@@ -132,25 +132,25 @@ std::wstring apps::OurName(const std::wstring& exe) {
     std::wstring f = Lower(exe.substr(exe.find_last_of(L'\\') + 1));
     struct N { const wchar_t* exe; const wchar_t* pt; const wchar_t* en; };
     static const N names[] = {
-        { L"wacosfinder.exe", L"Finder", L"Finder" },
-        { L"wacossettings.exe", L"Ajustes do Sistema", L"System Settings" },
-        { L"wacosactivitymonitor.exe", L"Monitor de Atividade", L"Activity Monitor" },
-        { L"wacosterminal.exe", L"Terminal", L"Terminal" },
-        { L"wacoscalculator.exe", L"Calculadora", L"Calculator" },
-        { L"wacosnotes.exe", L"Notas", L"Notes" },
-        { L"wacosscreenshot.exe", L"Captura de Tela", L"Screenshot" },
-        { L"wacospreview.exe", L"Pré-Visualização", L"Preview" },
-        { L"wacosreminders.exe", L"Lembretes", L"Reminders" },
-        { L"wacoscalendar.exe", L"Calendário", L"Calendar" },
-        { L"wacostextedit.exe", L"TextEdit", L"TextEdit" },
-        { L"wacosclock.exe", L"Relógio", L"Clock" },
-        { L"wacosweather.exe", L"Clima", L"Weather" },
-        { L"wacoscontacts.exe", L"Contatos", L"Contacts" },
-        { L"wacosphotos.exe", L"Fotos", L"Photos" },
-        { L"wacostimemachine.exe", L"Time Machine", L"Time Machine" },
-        { L"wacosmusic.exe", L"Música", L"Music" },
-        { L"wacosquicktime.exe", L"QuickTime Player", L"QuickTime Player" },
-        { L"wacosforcequit.exe", L"Forçar Encerrar Aplicativos", L"Force Quit Applications" },
+        { L"tejosfinder.exe", L"Finder", L"Finder" }, { L"wacosfinder.exe", L"Finder", L"Finder" },
+        { L"tejossettings.exe", L"Ajustes do Sistema", L"System Settings" }, { L"wacossettings.exe", L"Ajustes do Sistema", L"System Settings" },
+        { L"tejosactivitymonitor.exe", L"Monitor de Atividade", L"Activity Monitor" }, { L"wacosactivitymonitor.exe", L"Monitor de Atividade", L"Activity Monitor" },
+        { L"tejosterminal.exe", L"Terminal", L"Terminal" }, { L"wacosterminal.exe", L"Terminal", L"Terminal" },
+        { L"tejoscalculator.exe", L"Calculadora", L"Calculator" }, { L"wacoscalculator.exe", L"Calculadora", L"Calculator" },
+        { L"tejosnotes.exe", L"Notas", L"Notes" }, { L"wacosnotes.exe", L"Notas", L"Notes" },
+        { L"tejosscreenshot.exe", L"Captura de Tela", L"Screenshot" }, { L"wacosscreenshot.exe", L"Captura de Tela", L"Screenshot" },
+        { L"tejospreview.exe", L"Pré-Visualização", L"Preview" }, { L"wacospreview.exe", L"Pré-Visualização", L"Preview" },
+        { L"tejosreminders.exe", L"Lembretes", L"Reminders" }, { L"wacosreminders.exe", L"Lembretes", L"Reminders" },
+        { L"tejoscalendar.exe", L"Calendário", L"Calendar" }, { L"wacoscalendar.exe", L"Calendário", L"Calendar" },
+        { L"tejostextedit.exe", L"TextEdit", L"TextEdit" }, { L"wacostextedit.exe", L"TextEdit", L"TextEdit" },
+        { L"tejosclock.exe", L"Relógio", L"Clock" }, { L"wacosclock.exe", L"Relógio", L"Clock" },
+        { L"tejosweather.exe", L"Clima", L"Weather" }, { L"wacosweather.exe", L"Clima", L"Weather" },
+        { L"tejoscontacts.exe", L"Contatos", L"Contacts" }, { L"wacoscontacts.exe", L"Contatos", L"Contacts" },
+        { L"tejosphotos.exe", L"Fotos", L"Photos" }, { L"wacosphotos.exe", L"Fotos", L"Photos" },
+        { L"tejostimemachine.exe", L"Time Machine", L"Time Machine" }, { L"wacostimemachine.exe", L"Time Machine", L"Time Machine" },
+        { L"tejosmusic.exe", L"Música", L"Music" }, { L"wacosmusic.exe", L"Música", L"Music" },
+        { L"tejosquicktime.exe", L"QuickTime Player", L"QuickTime Player" }, { L"wacosquicktime.exe", L"QuickTime Player", L"QuickTime Player" },
+        { L"tejosforcequit.exe", L"Forçar Encerrar Aplicativos", L"Force Quit Applications" }, { L"wacosforcequit.exe", L"Forçar Encerrar Aplicativos", L"Force Quit Applications" },
     };
     for (auto& n : names) if (f == n.exe) return TrPick(n.pt, n.en);
     return L"";
@@ -874,7 +874,7 @@ static std::wstring PackIconFor(const App& a) {
     // os nossos apps (WacOS<App>.exe): o nome vem na língua do WacOS ("Danh bạ", "Lembretes"), que não é o nome do
     // arquivo do ícone; sem o "WacOS" o nome do .exe é o nome em inglês (WacOSContacts -> Contacts.png)
     std::wstring nossa = Norm(exeBase);
-    nossa = nossa.rfind(L"wacos", 0) == 0 ? nossa.substr(5) : L"";
+    nossa = (nossa.rfind(L"tejos", 0) == 0 || nossa.rfind(L"wacos", 0) == 0) ? nossa.substr(5) : L"";
     for (const std::wstring& k : { Norm(a.name), Norm(exeBase), nossa }) {
         if (k.empty()) continue;
         auto it = pack.find(k);
@@ -1188,9 +1188,9 @@ static std::wstring NewestVersion(const std::wstring& path) {
 // desenvolvimento) não recebe as atualizações do GitHub (17/11/2026: o Ajustes fixado não abria pelo Dock)
 static std::wstring OurApp(const std::wstring& path) {
     std::wstring base = Lower(path.substr(path.find_last_of(L'\\') + 1));
-    size_t n = base.rfind(L"sequoia", 0) == 0 ? 7 : base.rfind(L"wacos", 0) == 0 ? 5 : 0;
+    size_t n = base.rfind(L"sequoia", 0) == 0 ? 7 : (base.rfind(L"wacos", 0) == 0 || base.rfind(L"tejos", 0) == 0) ? 5 : 0;
     if (!n || base.size() < 5 || base.compare(base.size() - 4, 4, L".exe")) return path;
-    std::wstring mine = shell::dir + L"\\WacOS" + base.substr(n);
+    std::wstring mine = shell::dir + L"\\TejOS" + base.substr(n);
     if (GetFileAttributesW(mine.c_str()) == INVALID_FILE_ATTRIBUTES) return path;
     return Lower(mine) == Lower(path) ? path : mine;
 }

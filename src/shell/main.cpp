@@ -579,7 +579,7 @@ bool shell::OpenCalculator(const std::wstring& target) {
     for (auto& c : t) c = towlower(c);
     auto ends = [&](const wchar_t* s) { size_t n = wcslen(s); return t.size() >= n && t.compare(t.size() - n, n, s) == 0; };
     bool calc = t.find(L"microsoft.windowscalculator") != std::wstring::npos || t == L"calc.exe" || t == L"calc" ||
-                ends(L"\\calc.exe") || ends(L"calculatorapp.exe") || ends(L"\\calculadora.exe") || ends(L"\\wacoscalculator.exe");
+                ends(L"\\calc.exe") || ends(L"calculatorapp.exe") || ends(L"\\calculadora.exe") || ends(L"\\tejoscalculator.exe") || ends(L"\\wacoscalculator.exe");
     if (!calc) return false;
     std::wstring exe = shell::dir + L"\\" EXE_CALCULATOR;
     if (GetFileAttributesW(exe.c_str()) == INVALID_FILE_ATTRIBUTES) return false;
@@ -1643,8 +1643,8 @@ void CALLBACK AvisoBetaRust(HWND, UINT, UINT_PTR id, DWORD) {
         if (pid != GetCurrentProcessId() && GetWindowRect(fg, &r) && GetMonitorInfoW(MonitorFromWindow(fg, MONITOR_DEFAULTTONEAREST), &mi) &&
             r.left <= mi.rcMonitor.left && r.top <= mi.rcMonitor.top && r.right >= mi.rcMonitor.right && r.bottom >= mi.rcMonitor.bottom) return;
     }
-    if (!alertas::Confirm(Tr(L"O WacOS em Rust já pode ser testado"),
-                          Tr(L"Ligue a edição do WacOS reescrita em Rust em Ajustes do Sistema > Experimental > BETA-TEST. Ela ainda está em teste e dá para voltar para esta edição a qualquer momento."),
+    if (!alertas::Confirm(Tr(L"O TejOS em Rust já pode ser testado"),
+                          Tr(L"Ligue a edição do TejOS reescrita em Rust em Ajustes do Sistema > Experimental > BETA-TEST. Ela ainda está em teste e dá para voltar para esta edição a qualquer momento."),
                           Tr(L"Abrir Ajustes"), [] { shell::OpenSettings(L"experimental"); }, shell::dir + L"\\" EXE_SETTINGS, Tr(L"Agora não"))) return;
     shell::SetSetting(L"aviso_beta_rust", L"1");
     // mostrado: as tentativas param (o timer de 30 s acima ainda roda uma vez e sai pela primeira linha)
@@ -1721,7 +1721,7 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE, PWSTR, int) {
     g_msg = CreateWindowExW(WS_EX_TOOLWINDOW, mc.lpszClassName, L"", WS_POPUP, 0, 0, 0, 0, nullptr, nullptr, hi, nullptr);
     apps::ours.push_back(g_msg);
     // os menus de contexto dos apps (Finder...) pedem o vidro mesmo com o Shell como administrador
-    ChangeWindowMessageFilterEx(g_msg, RegisterWindowMessageW(L"WacOSMenuVidro"), MSGFLT_ALLOW, nullptr);
+    ChangeWindowMessageFilterEx(g_msg, RegisterWindowMessageW(L"TejOSMenuVidro"), MSGFLT_ALLOW, nullptr);
     atualizacao::Start(g_msg);  // aviso de versão nova no GitHub (90 s depois e a cada 6 h)
     boot::Progress(0.2f);
 
@@ -1829,7 +1829,7 @@ int shell::RodarNativo(HINSTANCE hi, const std::wstring& dirBin, const std::wstr
     RegisterClassW(&mc);
     g_msg = CreateWindowExW(WS_EX_TOOLWINDOW, mc.lpszClassName, L"", WS_POPUP, 0, 0, 0, 0, nullptr, nullptr, hi, nullptr);
     apps::ours.push_back(g_msg);
-    ChangeWindowMessageFilterEx(g_msg, RegisterWindowMessageW(L"WacOSMenuVidro"), MSGFLT_ALLOW, nullptr);
+    ChangeWindowMessageFilterEx(g_msg, RegisterWindowMessageW(L"TejOSMenuVidro"), MSGFLT_ALLOW, nullptr);
     atualizacao::Start(g_msg);  // aviso de versão nova no GitHub (90 s depois e a cada 6 h)
 
     if (!menubar::Create(hi) || !dock::Create(hi) || !launchpad::Create(hi) || !missioncontrol::Create(hi) || !central::Create(hi) || !spotlight::Create(hi) || !alertas::Create(hi) || !sobre::Create(hi) || !seletor::Create(hi) || !som::Create(hi)) { Log(L"erro criando as janelas"); Restore(); return 1; }

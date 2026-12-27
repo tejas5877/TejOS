@@ -861,7 +861,7 @@ void CALLBACK MvTick(HWND, UINT, UINT_PTR, DWORD) {
 }  // namespace
 
 bool menus::VidroMsg(UINT m, WPARAM w, LPARAM l, LRESULT* res) {
-    static UINT msg = RegisterWindowMessageW(L"WacOSMenuVidro");
+    static UINT msg = RegisterWindowMessageW(L"TejOSMenuVidro");
     if (!msg || m != msg) return false;
     *res = 0;
     HWND menu = (HWND)w;

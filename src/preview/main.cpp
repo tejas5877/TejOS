@@ -1173,7 +1173,7 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE, PWSTR, int show) {
     BOOL dark = Dark(); DwmSetWindowAttribute(g_wnd, 20 /*DWMWA_USE_IMMERSIVE_DARK_MODE*/, &dark, sizeof(dark));
     if (mac && semaforo::Aqua()) {  // macOS 27: barra unificada (a DLL só desenha os três botões)
         g_unified = true;
-        SetPropW(g_wnd, L"WacOSBarraUnificada", (HANDLE)(INT_PTR)52);
+        SetPropW(g_wnd, L"TejOSBarraUnificada", (HANDLE)(INT_PTR)52);
         SetWindowPos(g_wnd, nullptr, 0, 0, 0, 0, SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
     }
     std::thread(PdfThread).detach();

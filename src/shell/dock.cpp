@@ -1297,7 +1297,7 @@ void Paint() {
         auto u16 = [](LONG v) { return (ULONG_PTR)(std::clamp<LONG>(v, 0, 0xFFFF)); };
         ULONG_PTR pk = u16(want.left) | (u16(want.top) << 16);
         if (sizeof(ULONG_PTR) >= 8) pk |= ((ULONG_PTR)u16(want.right) << 16 << 16) | ((ULONG_PTR)u16(want.bottom) << 16 << 16 << 16);
-        SetPropW(View().icons, L"WacOSDockVidro", (HANDLE)pk);
+        SetPropW(View().icons, L"TejOSDockVidro", (HANDLE)pk);
     }
     bool poofing = View().poof.t0 > 0 && anim::Now() - View().poof.t0 < POOF_MS;
     if (active && (!Vert() || View().dragging || View().resizing || poofing)) want = RECT{ 0, 0, W, H };
@@ -2645,7 +2645,7 @@ HWND dock::Fundo() { return g_primaryDock.back; }
 // o vidro do Dock na tela (o que o último desenho guardou em "WacOSDockVidro"); false = Dock fora da tela/oculto
 bool dock::Vidro(RECT* out) {
     if (!View().icons || !IsWindowVisible(View().icons) || sizeof(ULONG_PTR) < 8) return false;
-    ULONG_PTR pk = (ULONG_PTR)GetPropW(View().icons, L"WacOSDockVidro");
+    ULONG_PTR pk = (ULONG_PTR)GetPropW(View().icons, L"TejOSDockVidro");
     RECT wr;
     if (!pk || !GetWindowRect(View().icons, &wr)) return false;
     *out = { wr.left + (LONG)(pk & 0xFFFF), wr.top + (LONG)((pk >> 16) & 0xFFFF), wr.left + (LONG)((pk >> 16 >> 16) & 0xFFFF), wr.top + (LONG)((pk >> 16 >> 16 >> 16) & 0xFFFF) };

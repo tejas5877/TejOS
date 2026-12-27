@@ -641,7 +641,7 @@ void LoadApps() {
     }
     {   // o próprio Shell pelo atalho do Menu Iniciar não é um app para abrir pelo Spotlight
         std::wstring self = Lower(shell::dir + L"\\" EXE_SHELL);
-        found.erase(std::remove_if(found.begin(), found.end(), [&](const LApp& a) { return Lower(a.parsing) == self || a.name == L"WacOS"; }), found.end());
+        found.erase(std::remove_if(found.begin(), found.end(), [&](const LApp& a) { return Lower(a.parsing) == self || a.name == L"TejOS" || a.name == L"WacOS"; }), found.end());
     }
     LoadLearned();
     auto ua = UserAssistCounts();

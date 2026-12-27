@@ -310,7 +310,7 @@ std::wstring UrlEnc(const std::wstring& s) {
 
 bool Http(const wchar_t* host, const std::wstring& caminho, std::string& corpo) {
     bool ok = false;
-    HINTERNET ses = WinHttpOpen(L"WacOS/1.0", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,
+    HINTERNET ses = WinHttpOpen(L"TejOS/1.0", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,
                                 WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
     if (!ses) { Log(L"letra: WinHttpOpen falhou"); return false; }
     WinHttpSetTimeouts(ses, 4000, 4000, 6000, 9000);

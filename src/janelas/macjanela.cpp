@@ -36,7 +36,7 @@
 #pragma comment(lib, "dwrite.lib")
 #if defined(_M_IX86)
 #pragma comment(linker, "/EXPORT:GetMsgProc=_GetMsgProc@12")
-#pragma comment(linker, "/EXPORT:WacOSHostW=_WacOSHostW@16")
+#pragma comment(linker, "/EXPORT:TejOSHostW=_TejOSHostW@16")
 #endif
 
 void StopShowHook();
@@ -279,7 +279,7 @@ RECT CaptionRect(HWND h) {
 // Barra unificada (macOS 27, apps do WacOS feitos com o app2d.h): o app tira a barra do Windows e desenha a
 // barra de ferramentas dele nos primeiros N pt da área do app (prop "WacOSBarraUnificada" = N). A DLL continua
 // com os cantos, a sombra, o ampliar e os três botões, desenhados por cima no meio dessa faixa, a 26 pt da borda.
-int UnifiedBar(HWND h) { return (int)(INT_PTR)GetPropW(h, L"WacOSBarraUnificada"); }
+int UnifiedBar(HWND h) { return (int)(INT_PTR)GetPropW(h, L"TejOSBarraUnificada"); }
 
 bool BarraPropria();       // mais abaixo: barra_mac_propria no ajustes.txt do Shell (ligado por padrão; =0 desliga)
 bool ProcessoChromium();   // mais abaixo
@@ -1086,7 +1086,7 @@ bool Fullscreen(HWND h) {
 // um dos apps do próprio WacOS (WacOS*.exe): no macOS 27 a barra deles não tem título (Lembretes, Calendário…)
 bool OwnApp() {
     static int own = -1;
-    if (own < 0) { wchar_t p[MAX_PATH] = {}; GetModuleFileNameW(nullptr, p, MAX_PATH); const wchar_t* n = wcsrchr(p, L'\\'); own = n && !_wcsnicmp(n + 1, L"WacOS", 5) ? 1 : 0; }
+    if (own < 0) { wchar_t p[MAX_PATH] = {}; GetModuleFileNameW(nullptr, p, MAX_PATH); const wchar_t* n = wcsrchr(p, L'\\'); own = n && (!_wcsnicmp(n + 1, L"TejOS", 5) || !_wcsnicmp(n + 1, L"WacOS", 5)) ? 1 : 0; }
     return own == 1;
 }
 static bool g_golden;  // lido junto com o Tahoe (TemaTahoe)
@@ -2395,7 +2395,7 @@ static void* __fastcall LayoutParamsHook(void* self, void* out) {
 // O ˅ da busca de abas (TabStripComboButton) não muda de lado: na linha horizontal do Chrome 157 para Windows ele é o
 // primeiro filho da área das abas, numa ordem fixa na compilação (no Mac é compilado no fim). O tabs::GetTabSearchPosition
 // só diz se as abas estão na horizontal (0) ou na vertical (1) (testado 21/11/2026). Saída: desafixar (clique direito).
-bool ProvaAbas() { return wcsstr(GetCommandLineW(), L"--wacos-teste-abas") != nullptr; }  // PROVA: só no Chrome de teste
+bool ProvaAbas() { return wcsstr(GetCommandLineW(), L"--tejos-teste-abas") != nullptr || wcsstr(GetCommandLineW(), L"--wacos-teste-abas") != nullptr; }  // PROVA: só no Chrome de teste
 
 bool GanchoAbas(bool on) {
     if (!on) {
@@ -3381,7 +3381,7 @@ extern "C" __declspec(dllexport) LRESULT CALLBACK GetMsgProc(int code, WPARAM w,
 // (src\comumarra_mac.h) e chamam esta entrada na thread da interface, antes de criar a janela: o mesmo gancho
 // do Shell, mas posto pelo próprio app só na thread dele e sem módulo (não ocupa lugar na lista de DLLs de gancho
 // do Windows). Assim a barra é igual com e sem o Shell aberto.
-extern "C" __declspec(dllexport) BOOL WINAPI WacOSPropria() {
+extern "C" __declspec(dllexport) BOOL WINAPI TejOSPropria() {
     if (g_proprio) return TRUE;
     g_proprio = true;
     if (!g_msgUndo) g_msgUndo = RegisterWindowMessageW(L"MacJanelaDesfazer");
@@ -3461,7 +3461,7 @@ LRESULT CALLBACK HostProc(HWND h, UINT m, WPARAM w, LPARAM l) {
 }
 }  // namespace
 
-extern "C" __declspec(dllexport) void CALLBACK WacOSHostW(HWND, HINSTANCE, LPWSTR, int) {
+extern "C" __declspec(dllexport) void CALLBACK TejOSHostW(HWND, HINSTANCE, LPWSTR, int) {
     if (FindWindowExW(HWND_MESSAGE, nullptr, L"MacJanela32Host", nullptr)) return;  // já tem um
     WNDCLASSW wc{}; wc.lpfnWndProc = HostProc; wc.hInstance = g_mod; wc.lpszClassName = L"MacJanela32Host";
     RegisterClassW(&wc);
@@ -3478,7 +3478,7 @@ bool DentroDeJogo() {
     GetModuleFileNameW(nullptr, p, MAX_PATH);
     std::wstring c = jogos::Minusculo(p);
     // os apps do próprio WacOS (WacOSPropria) e o hospedeiro de 32 bits (rundll32) sempre podem
-    if (c.find(L"wacos") != std::wstring::npos || c.find(L"\\rundll32.exe") != std::wstring::npos) return false;
+    if (c.find(L"tejos") != std::wstring::npos || c.find(L"wacos") != std::wstring::npos || c.find(L"\\rundll32.exe") != std::wstring::npos) return false;
     if (jogos::ProgramaDeJogo(p)) return true;
     // OBS Studio (jogos.h ProgramaNaoJogo): o overlay da Steam (OBS da Steam) e o XInput do navegador embutido não
     // fazem dele um jogo; só os módulos de anti-cheat contam

@@ -131,7 +131,7 @@ static void SaveCfg() {
     CreateDirectoryW(d.c_str(), nullptr);
     FILE* fp = nullptr;
     if (_wfopen_s(&fp, (d + L"\\captura.txt").c_str(), L"w, ccs=UTF-8") || !fp) return;
-    fwprintf(fp, L"# Captura de Tela (WacOSScreenshot.exe): opções do menu Opções da barra (Win+Shift+5)\n");
+    fwprintf(fp, L"# Captura de Tela (TejOSScreenshot.exe): opções do menu Opções da barra (Win+Shift+5)\n");
     fwprintf(fp, L"destino=%d\ntemporizador=%d\nmodo=%d\nminiatura=%d\nlembrar=%d\nponteiro=%d\ncopiar=%d\n", g_cfg.dest, g_cfg.timer, g_cfg.mode, g_cfg.thumb, g_cfg.remember, g_cfg.pointer, g_cfg.copiar);
     if (g_cfg.hasSel) fwprintf(fp, L"selecao=%ld,%ld,%ld,%ld\n", g_cfg.sel.left, g_cfg.sel.top, g_cfg.sel.right, g_cfg.sel.bottom);
     if (!g_cfg.other.empty()) fwprintf(fp, L"outro=%ls\n", g_cfg.other.c_str());
@@ -636,7 +636,7 @@ static std::wstring AppDir() {
         }
     }
     if (GetFileAttributesW((g_dir + L"\\" EXE_PREVIEW).c_str()) != INVALID_FILE_ATTRIBUTES) return g_dir;
-    std::wstring inst = Known(FOLDERID_LocalAppData) + L"\\Programs\\WacOS\\bin";  // a instalação padrão
+    std::wstring inst = Known(FOLDERID_LocalAppData) + L"\\Programs\\TejOS\\bin";  // a instalação padrão
     if (GetFileAttributesW((inst + L"\\" EXE_PREVIEW).c_str()) != INVALID_FILE_ATTRIBUTES) return inst;
     return g_dir;
 }

@@ -11,12 +11,12 @@
 namespace {
 
 std::wstring Novo(const std::wstring& v) {
-    static const std::wregex dir(L"\\\\Programs\\\\SequoiaShell\\\\", std::regex::icase);
-    static const std::wregex nome(L"\\\\Sequoia(Shell|Finder|Settings|ActivityMonitor|Terminal|Calculator|Notes|Screenshot|Preview|"
+    static const std::wregex dir(L"\\\\Programs\\\\(SequoiaShell|WacOS)\\\\", std::regex::icase);
+    static const std::wregex nome(L"\\\\(Sequoia|WacOS)(Shell|Finder|Settings|ActivityMonitor|Terminal|Calculator|Notes|Screenshot|Preview|"
                                   L"Reminders|Calendar|TextEdit|Clock|Weather|Contacts|Photos|TimeMachine|Music|QuickTime|ForceQuit|"
-                                  L"Window32Host|Window32|Window)\\.(exe|dll)", std::regex::icase);
-    std::wstring s = std::regex_replace(v, dir, L"\\Programs\\WacOS\\");
-    s = std::regex_replace(s, nome, L"\\WacOS$1.$2");
+                                  L"TitleBars|Window32Host|Window32|Window|Gancho32|Gancho)\\.(exe|dll)", std::regex::icase);
+    std::wstring s = std::regex_replace(v, dir, L"\\Programs\\TejOS\\");
+    s = std::regex_replace(s, nome, L"\\TejOS$2.$3");
     if (s == v) return v;
     // o arquivo novo tem que existir: o caminho vai até o .exe/.dll (entre aspas ou não)
     std::wstring low = s;
@@ -46,7 +46,7 @@ int Corrige(HKEY root, const std::wstring& key, const wchar_t* onlyValue, bool r
         std::wstring v = buf.data(), nv = Novo(v);
         if (nv == v) continue;
         if (RegSetValueExW(h, name, 0, type, (const BYTE*)nv.c_str(), (DWORD)((nv.size() + 1) * 2)) == ERROR_SUCCESS) {
-            Log(L"wacos: registro HKCU\\%ls [%ls]: %ls -> %ls", key.c_str(), *name ? name : L"(padrão)", v.c_str(), nv.c_str());
+            Log(L"tejos: registro HKCU\\%ls [%ls]: %ls -> %ls", key.c_str(), *name ? name : L"(padrão)", v.c_str(), nv.c_str());
             n++;
         }
     }
@@ -75,13 +75,13 @@ DWORD RunHidden(std::wstring cmd, DWORD wait) {
 
 }  // namespace
 
-// Rodando com o nome velho (o reinício ou o login abriram SequoiaShell.exe) e o WacOSShell.exe ao lado: abre o novo
+// Rodando com o nome velho (o reinício ou o login abriram SequoiaShell.exe / WacOSShell.exe) e o TejOSShell.exe ao lado: abre o novo
 // com os mesmos argumentos e sai. true = quem chamou deve sair já.
 bool migrar::TrocarPeloNovo() {
     wchar_t exe[MAX_PATH]; GetModuleFileNameW(nullptr, exe, MAX_PATH);
     std::wstring p = exe, base = p.substr(p.find_last_of(L'\\') + 1);
-    if (_wcsicmp(base.c_str(), L"SequoiaShell.exe")) return false;
-    std::wstring novo = p.substr(0, p.find_last_of(L'\\')) + L"\\WacOSShell.exe";
+    if (_wcsicmp(base.c_str(), L"SequoiaShell.exe") && _wcsicmp(base.c_str(), L"WacOSShell.exe")) return false;
+    std::wstring novo = p.substr(0, p.find_last_of(L'\\')) + L"\\TejOSShell.exe";
     if (GetFileAttributesW(novo.c_str()) == INVALID_FILE_ATTRIBUTES) return false;
     // os argumentos (sem o caminho do programa)
     const wchar_t* cl = GetCommandLineW();
@@ -105,22 +105,24 @@ void migrar::Registro() {
                     L"Software\\Classes\\CLSID\\{DC1C5A9C-E88A-4DDE-A5A1-60F82A20AEF7}", L"Software\\Classes\\CLSID\\{C0B4E2F3-BA21-4773-8DBA-335EC9468EB8}",
                     L"Software\\Classes\\SequoiaMusic.Audio", L"Software\\Classes\\SequoiaQuickTime.Video",
                     L"Software\\Classes\\Applications\\SequoiaMusic.exe", L"Software\\Classes\\Applications\\SequoiaQuickTime.exe",
+                    L"Software\\Classes\\Applications\\WacOSMusic.exe", L"Software\\Classes\\Applications\\WacOSQuickTime.exe",
                     L"Software\\SequoiaShell" })
         n += Corrige(HKEY_CURRENT_USER, k, nullptr, true);
-    if (n) Log(L"wacos: %d caminho(s) do nome velho corrigido(s) no registro", n);
-    // a tarefa que abre o Shell no login: "SequoiaShell" vira "WacOS" (uma vez; em segundo plano)
-    if (shell::Setting(L"wacos_tarefa", L"0") == L"1") return;
-    shell::SetSetting(L"wacos_tarefa", L"1");
+    if (n) Log(L"tejos: %d caminho(s) do nome velho corrigido(s) no registro", n);
+    // a tarefa que abre o Shell no login: "SequoiaShell" / "WacOS" vira "TejOS" (uma vez; em segundo plano)
+    if (shell::Setting(L"tejos_tarefa", L"0") == L"1") return;
+    shell::SetSetting(L"tejos_tarefa", L"1");
     std::thread([] {
         std::wstring ps =
-            L"$t = Get-ScheduledTask -TaskName SequoiaShell -ErrorAction SilentlyContinue; if (-not $t) { exit 2 }; "
-            L"$x = $t.Actions[0].Execute -replace '\\\\Programs\\\\SequoiaShell\\\\', '\\Programs\\WacOS\\' -replace 'SequoiaShell\\.exe$', 'WacOSShell.exe'; "
+            L"$t = Get-ScheduledTask -TaskName 'WacOS','SequoiaShell' -ErrorAction SilentlyContinue | Select-Object -First 1; if (-not $t) { exit 2 }; "
+            L"$old = $t.TaskName; "
+            L"$x = $t.Actions[0].Execute -replace '\\\\Programs\\\\(SequoiaShell|WacOS)\\\\', '\\Programs\\TejOS\\' -replace '(SequoiaShell|WacOSShell)\\.exe$', 'TejOSShell.exe'; "
             L"if (-not (Test-Path $x)) { exit 3 }; "
             L"$a = if ($t.Actions[0].Arguments) { New-ScheduledTaskAction -Execute $x -Argument $t.Actions[0].Arguments } else { New-ScheduledTaskAction -Execute $x }; "
-            L"Register-ScheduledTask -TaskName WacOS -Action $a -Trigger $t.Triggers -Settings $t.Settings -Principal $t.Principal -Force | Out-Null; "
-            L"Unregister-ScheduledTask -TaskName SequoiaShell -Confirm:$false; exit 0";
+            L"Register-ScheduledTask -TaskName TejOS -Action $a -Trigger $t.Triggers -Settings $t.Settings -Principal $t.Principal -Force | Out-Null; "
+            L"Unregister-ScheduledTask -TaskName $old -Confirm:$false; exit 0";
         DWORD r = RunHidden(L"powershell.exe -NoProfile -ExecutionPolicy Bypass -Command \"" + ps + L"\"", 60000);
-        Log(L"wacos: tarefa do login %ls", r == 0 ? L"SequoiaShell trocada por WacOS" : r == 2 ? L"SequoiaShell não existe (nada a trocar)" : r == 3 ? L"não trocada: o WacOSShell.exe novo não está no lugar" : L"não trocada (erro)");
-        if (r == 3) shell::NaInterface([] { shell::SetSetting(L"wacos_tarefa", L"0"); });  // tenta de novo quando a instalação nova existir (gravado pela interface)
+        Log(L"tejos: tarefa do login %ls", r == 0 ? L"trocada para TejOS" : r == 2 ? L"antiga não existe (nada a trocar)" : r == 3 ? L"não trocada: o TejOSShell.exe novo não está no lugar" : L"não trocada (erro)");
+        if (r == 3) shell::NaInterface([] { shell::SetSetting(L"tejos_tarefa", L"0"); });  // tenta de novo quando a instalação nova existir (gravado pela interface)
     }).detach();
 }

@@ -141,7 +141,7 @@ bool g_finderEmbutido;
 static bool g_pickDone;  // embutido: o escolher terminou (o laço modal de FinderEscolher sai)
 static std::wstring g_dirNativo;  // pasta bin do Shell (modo nativo)
 void ExePath(wchar_t* out, DWORD n) {
-    if (g_finderNativo || g_finderEmbutido) { wcsncpy_s(out, n, (g_dirNativo + L"\\WacOSFinder.exe").c_str(), _TRUNCATE); return; }
+    if (g_finderNativo || g_finderEmbutido) { wcsncpy_s(out, n, (g_dirNativo + L"\\TejOSFinder.exe").c_str(), _TRUNCATE); return; }
     GetModuleFileNameW(nullptr, out, n);
 }
 static bool g_reserva;  // Finder escondido de reserva (mantido pelo Shell), esperando um pedido
@@ -4547,7 +4547,7 @@ static void GoRefresh() {
 static void OpenTerminalHere(std::wstring dir, bool cmd) {
     if (dir.empty()) { wchar_t prof[MAX_PATH] = {}; GetEnvironmentVariableW(L"USERPROFILE", prof, MAX_PATH); dir = prof; }
     wchar_t exe[MAX_PATH]; ExePath(exe, MAX_PATH); PathRemoveFileSpecW(exe);
-    std::wstring term = std::wstring(exe) + L"\\WacOSTerminal.exe";
+    std::wstring term = std::wstring(exe) + L"\\TejOSTerminal.exe";
     std::wstring arg = dir;
     if (arg.size() > 1 && arg.back() == L'\\') arg += L'\\';
     if (GetFileAttributesW(term.c_str()) != INVALID_FILE_ATTRIBUTES)
@@ -5265,7 +5265,7 @@ static void ShowMacMenu(POINT screen, const std::wstring& folder, const std::vec
             const wchar_t* verb = id == M_RUNADMIN ? L"runas" : L"open";
             if (ps) {  // no nosso Terminal (como administrador, o Terminal inteiro sobe elevado); sem ele, o PowerShell do Windows
                 wchar_t exe[MAX_PATH]; ExePath(exe, MAX_PATH); PathRemoveFileSpecW(exe);
-                std::wstring term = std::wstring(exe) + L"\\WacOSTerminal.exe";
+                std::wstring term = std::wstring(exe) + L"\\TejOSTerminal.exe";
                 if (GetFileAttributesW(term.c_str()) != INVALID_FILE_ATTRIBUTES) {
                     std::wstring args = L"--pasta \"" + dir + L"\" --executar \"" + p + L"\"";
                     ShellExecuteW(g_hwnd, verb, term.c_str(), args.c_str(), dir.c_str(), SW_SHOWNORMAL);
@@ -5295,7 +5295,7 @@ static void ShowMacMenu(POINT screen, const std::wstring& folder, const std::vec
     case M_HIDDEN: g_showHidden = !g_showHidden; SaveOptions(); Reload(); break;
     case M_TERMINAL: {  // o nosso Terminal (PowerShell) nesta pasta; sem ele, o PowerShell do Windows
         wchar_t exe[MAX_PATH]; ExePath(exe, MAX_PATH); PathRemoveFileSpecW(exe);
-        std::wstring term = std::wstring(exe) + L"\\WacOSTerminal.exe";
+        std::wstring term = std::wstring(exe) + L"\\TejOSTerminal.exe";
         if (GetFileAttributesW(term.c_str()) != INVALID_FILE_ATTRIBUTES) ShellExecuteW(nullptr, L"open", term.c_str(), (L"--pasta \"" + folder + L"\"").c_str(), nullptr, SW_SHOWNORMAL);
         else ShellExecuteW(nullptr, L"open", L"powershell.exe", L"-NoExit", folder.c_str(), SW_SHOWNORMAL);
         break;
@@ -8196,7 +8196,7 @@ int FinderEscolher(HINSTANCE hi, const std::wstring& dirBin, const std::wstring&
     g_pickDone = false;
     if (g_pickView >= 0) g_view = (View)g_pickView;
 
-    std::wstring linha = L"\"WacOSFinder.exe\" " + cmd;
+    std::wstring linha = L"\"TejOSFinder.exe\" " + cmd;
     int argc = 0; wchar_t** argv = CommandLineToArgvW(linha.c_str(), &argc);
     Launch L;
     ParseLaunch(argc, argv, L);
