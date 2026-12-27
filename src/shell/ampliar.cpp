@@ -21,8 +21,8 @@ IDCompositionVisual* g_root;
 const UINT_PTR T_CLEAN = 1, T_SHOW = 2, T_RETAKE = 3, T_FADE = 4;
 HWND g_showFor;  // janela que reaparece quando a foto chegar no fim
 // A janela reaparece em ~0,31 s (timer da DLL); a foto fica parada por cima mais um pouco e some de uma vez
-const float MOVE_S = 0.30f, HOLD_S = 0.05f, FADE_S = 0.016f, DISSOLVE_S = 0.10f;
-const float ZOOM_S = 0.24f;  // maximizar/restaurar (flags 4): mais rápido, como no Mac
+const float MOVE_S = 0.19f, HOLD_S = 0.03f, FADE_S = 0.016f, DISSOLVE_S = 0.06f;
+const float ZOOM_S = 0.15f;  // maximizar/restaurar (flags 4): ágil e fluido
 
 struct Layer {
     IDCompositionVisual* v = nullptr;

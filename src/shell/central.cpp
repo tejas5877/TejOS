@@ -1297,14 +1297,14 @@ void AddBluetoothDevices(std::vector<BtDevice>& devices) {
     winrt::uninit_apartment();
 }
 
-void LoadDetail(int kind) {
+void LoadDetail(int kind, bool fullBle = true) {
     if (kind == D_BT) {
         if (g_btLoading.exchange(true)) return;
         g_btReadAt = GetTickCount64();
     } else {
         g_detLoading = true;
     }
-    std::thread([kind] {
+    std::thread([kind, fullBle] {
         if (kind == D_WIFI) {
             std::vector<std::pair<std::wstring, ULONG>> v;
             HANDLE h = nullptr; DWORD ver = 0;
@@ -1346,7 +1346,12 @@ void LoadDetail(int kind) {
                 BluetoothFindDeviceClose(f);
             }
             ReadWindowsBluetoothBatteries(r);
-            AddBluetoothDevices(r);
+            static ULONGLONG lastBleAt = 0;
+            ULONGLONG nowBle = GetTickCount64();
+            if (fullBle || !lastBleAt || nowBle - lastBleAt >= 120000) {
+                lastBleAt = nowBle;
+                AddBluetoothDevices(r);
+            }
             std::stable_sort(r.begin(), r.end(), [](auto& a, auto& b) { return a.connected > b.connected; });
             std::lock_guard<std::mutex> l(g_mx);
             g_bts = std::move(r);
@@ -2585,7 +2590,9 @@ void central::Toggle() {
 }
 
 void central::RefreshBluetoothBatteries() {
-    if (GetTickCount64() - g_btReadAt >= 10000 || !g_btReadAt) LoadDetail(D_BT);
+    ULONGLONG interval = (g_open && g_detail == D_BT) ? 10000ULL : 60000ULL;
+    ULONGLONG now = GetTickCount64();
+    if (!g_btReadAt || now - g_btReadAt >= interval) LoadDetail(D_BT, g_open && g_detail == D_BT);
 }
 
 std::vector<central::BluetoothBattery> central::BluetoothBatteries() {

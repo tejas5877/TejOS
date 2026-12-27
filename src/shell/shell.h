@@ -342,6 +342,8 @@ namespace limites {  // limites.cpp: janelas voltam para dentro da área (não c
 void Start();
 void Stop();
 void Maximizada(HWND h);  // a janela da frente mudou de lugar: maximizada por cima da barra/do Dock volta para a área
+void EnforceTop(HWND h);  // janela solta / custom chrome sobrepondo a barra de menus: puxa abaixo de wa.top
+void OnWorkArea();        // área de trabalho mudou (ou foi restaurada pelo Shell): confere todas as visíveis
 }
 namespace pastas {  // pastas.cpp: janela de pasta do Explorador (Chrome "Mostrar na pasta", explorer /select) vira o Finder
 void Start();

@@ -430,6 +430,7 @@ bool apps::Refresh() {
         // janela de um app fixo pelo .exe (inclusive app da Loja fixado pelo caminho dentro de WindowsApps, que
         // agora chega com o AUMID do processo): usa o id do fixo, senão aparecia duas vezes no Dock
         std::wstring exe = Lower(ExeOfWindow(h));
+        if (id.empty() && exe.empty()) return TRUE;  // janela sem processo nem AUMID (evita fantasma vazio no Dock)
         bool idFixo = false;  // um ícone do Dock já tem exatamente este id (ex.: o atalho da janela anônima do Firefox)
         for (auto& a : list) if (a.id == id && a.pinned) { idFixo = true; break; }
         if (!idFixo) for (auto& a : list)
@@ -510,6 +511,7 @@ bool apps::Refresh() {
             if (arq.empty()) { arq = (pacote ? x.exe : x.launch); arq = arq.substr(arq.find_last_of(L'\\') + 1); if (arq.size() > 4) arq.resize(arq.size() - 4); }
             x.name = arq;
         }
+        if (x.name.empty() && x.exe.empty()) continue;  // ignora janela fantasma sem nome nem executável
         std::thread([id, pacote, launch = x.launch, exe = x.exe, provisorio = x.name, window = x.wins.front().hwnd] {
             HRESULT ci = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);
             std::wstring n;

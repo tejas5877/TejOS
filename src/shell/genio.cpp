@@ -22,7 +22,7 @@
 namespace {
 
 const int MAX_STRIPS = 120;   // uma faixa a cada ~5 px de janela: a curva do funil sem degraus
-const float DURATION = 0.58f;      // s — com a curva padrão do Mac, que já sai andando (sem o começo parado). Era 0,42: rápido demais (Reddit, 20/11/2026)
+const float DURATION = 0.34f;      // ágil e fluida (antes 0,58 s)
 const UINT WM_GN_FRAME = WM_APP + 90;
 
 struct Anim {
@@ -249,7 +249,7 @@ LRESULT CALLBACK Proc(HWND h, UINT m, WPARAM w, LPARAM l) {
     if (m == WM_MOUSEACTIVATE) return MA_NOACTIVATE;
     if (m == WM_TIMER && h == g_wnd) {
         if (w == T_BACK) { KillTimer(h, T_BACK); RealBack(); SetWindowPos(g_wnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE); dock::Raise(); }
-        else if (w == T_END) { KillTimer(h, T_END); if (g_a.restore) { RealBack(); SetWindowPos(g_wnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE); SetTimer(h, T_SETTLE, 320, nullptr); } else FinishComp(); }  // o último quadro fica enquanto a janela redesenha
+        else if (w == T_END) { KillTimer(h, T_END); if (g_a.restore) { RealBack(); SetWindowPos(h, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE); SetTimer(h, T_SETTLE, 180, nullptr); } else FinishComp(); }  // o último quadro fica enquanto a janela redesenha
         else if (w == T_SETTLE) FinishComp();
         return 0;
     }

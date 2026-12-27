@@ -886,6 +886,7 @@ void shell::ApplyWorkArea() {
         if (IsZoomed(h) && !palco::Estacionada(h)) SendMessageTimeoutW(h, WM_SETTINGCHANGE, SPI_SETWORKAREA, 0, SMTO_ABORTIFHUNG, 200, nullptr);
         return TRUE;
     }, 0);
+    if (!shell::nativo) limites::OnWorkArea();
 }
 
 static void Restore() {
@@ -1177,10 +1178,13 @@ static void ClearChatGptTopmost(HWND fg) {
 }
 
 static void CALLBACK OnWinEvent(HWINEVENTHOOK, DWORD ev, HWND h, LONG obj, LONG, DWORD, DWORD) {
-    // maximizada por cima da barra/do Dock (issue #24): qualquer janela de topo (a conferência é barata e sai cedo)
-    if (ev == EVENT_OBJECT_LOCATIONCHANGE && obj == OBJID_WINDOW && !shell::nativo && h && GetAncestor(h, GA_ROOT) == h) limites::Maximizada(h);
+    // maximizada ou solta por cima da barra/do Dock (issue #24): qualquer janela de topo (a conferência é barata e sai cedo)
+    if (ev == EVENT_OBJECT_LOCATIONCHANGE && obj == OBJID_WINDOW && !shell::nativo && h && GetAncestor(h, GA_ROOT) == h) {
+        limites::Maximizada(h);
+        limites::EnforceTop(h);
+    }
     if (ev == EVENT_OBJECT_LOCATIONCHANGE && (obj != OBJID_WINDOW || (h != GetForegroundWindow() && h != g_fsJanela))) return;
-    if (ev == EVENT_SYSTEM_FOREGROUND) { revelar::Foreground(h); jogo::Foreground(h); ClearChatGptTopmost(h); }
+    if (ev == EVENT_SYSTEM_FOREGROUND) { revelar::Foreground(h); jogo::Foreground(h); ClearChatGptTopmost(h); if (!shell::nativo && h) { HWND r = GetAncestor(h, GA_ROOT); if (r) limites::EnforceTop(r); } }
     CheckFullscreen();
 }
 

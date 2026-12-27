@@ -263,7 +263,7 @@ void StopAnim() {
 }
 
 void StepAnim() {
-    float u = std::min(1.f, (float)((anim::Now() - g_animT0) / 90.0));
+    float u = std::min(1.f, (float)((anim::Now() - g_animT0) / 65.0));
     float e = anim::EaseOut(u);
     if (g_animFx) g_animFx->SetOpacity(e);
     if (g_glass && g_back) backdrop::Fade(g_back, e, 1.f, 0, 0);
@@ -283,7 +283,7 @@ void ShowNow() {
                 if (g_glass && g_back) backdrop::Fade(g_back, 0.f, 1.f, 0, 0);
                 dev->Commit();
                 g_animT0 = anim::Now();
-                SetTimer(g_wnd, T_ANIM, 24, nullptr);
+                SetTimer(g_wnd, T_ANIM, 16, nullptr);
             }
         }
     }

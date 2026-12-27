@@ -42,7 +42,7 @@ ID3D11Device* GenioD3D();     // gênio (genio.cpp)
 namespace {
 
 const UINT_PTR T_MEM = 0x4D454D;
-const DWORD NAP_AFTER = 30000;      // escondido há 30 s
+const DWORD NAP_AFTER = 60000;      // escondido há 60 s (evita dormência precoce ao alternar rápido)
 const DWORD HELPERS_EVERY = 300000; // ajudantes: a cada 5 min
 
 struct Nap {
@@ -181,7 +181,7 @@ bool SetThrottle(DWORD pid, bool on, Nap& n) {
         n.before = cur;
         if (n.hadBefore && (cur.StateMask & PROCESS_POWER_THROTTLING_EXECUTION_SPEED)) { CloseHandle(h); return false; }  // já se cuida sozinho
         PROCESS_POWER_THROTTLING_STATE s{ PROCESS_POWER_THROTTLING_CURRENT_VERSION };
-        s.ControlMask = s.StateMask = PROCESS_POWER_THROTTLING_EXECUTION_SPEED | PROCESS_POWER_THROTTLING_IGNORE_TIMER_RESOLUTION;
+        s.ControlMask = s.StateMask = PROCESS_POWER_THROTTLING_EXECUTION_SPEED;
         ok = SetProcessInformation(h, ProcessPowerThrottling, &s, sizeof(s)) != FALSE;
     } else {
         PROCESS_POWER_THROTTLING_STATE s{ PROCESS_POWER_THROTTLING_CURRENT_VERSION };  // 0/0 = o Windows decide
@@ -317,7 +317,7 @@ int ReservaMb() {
     MEMORYSTATUSEX ms{ sizeof(ms) };
     GlobalMemoryStatusEx(&ms);
     double gb = ms.ullTotalPhys / (1024.0 * 1024 * 1024);
-    return gb <= 4.5 ? 100 : gb <= 8.5 ? 150 : 200;
+    return gb <= 4.5 ? 110 : gb <= 12.0 ? 180 : 280;  // cobre o working set vivo (~220 MB) em máquinas >=16 GB sem faltas de página
 }
 void ProtegeShell() {
     int mb = ReservaMb();
@@ -369,12 +369,16 @@ void CALLBACK Tick(HWND, UINT, UINT_PTR, DWORD) {
     PressaoMemoria p = MedirPressao();
     if (p.nivel != g_level) {
         Log(L"memoria: pressão %ls (disponível %.0f%%, commit %.0f%%)", p.nivel == 2 ? L"crítica" : p.nivel == 1 ? L"alta" : L"normal", p.livre * 100, p.commit * 100);
-        // no máximo uma limpeza por minuto (a não ser que vá para crítica): na beira do limite a pressão ia e voltava entre
-        // alta e normal a cada 2 s e a limpeza repetia (3 vezes em 1 min), e cada uma deixa os apps lentos ao voltar
-        static DWORD ultimaLimpeza;
-        if (p.nivel > g_level && (p.nivel == 2 || !ultimaLimpeza || now - ultimaLimpeza >= 60000)) {
+        // cooldown nas duas faixas (alta >= 180 s, crítica >= 90 s) e só compacta apps escondidos quando há pressão real de commit/RAM;
+        // evitar esvaziar working sets a cada oscilação impede picos de faltas de página ao alternar janelas.
+        static DWORD ultimaLimpeza = 0, ultimaCritica = 0;
+        bool critReal = p.nivel == 2 && (p.commit >= 0.88f || p.livre <= 0.04f);
+        if (critReal && (!ultimaCritica || now - ultimaCritica >= 90000)) {
+            ultimaCritica = ultimaLimpeza = now | 1;
+            Purge(L"pressão crítica");
+        } else if (p.nivel > g_level && p.nivel == 1 && (!ultimaLimpeza || now - ultimaLimpeza >= 180000)) {
             ultimaLimpeza = now | 1;
-            Purge(p.nivel == 2 ? L"pressão crítica" : L"pressão alta");
+            TrimGpu(GenioD3D());
         }
         // a janela "Your system has run out of application memory" (Forçar Encerrar) só com aviso_memoria=1: o usuário
         // pediu para desligar (27/11/2026); a limpeza acima continua
@@ -382,7 +386,7 @@ void CALLBACK Tick(HWND, UINT, UINT_PTR, DWORD) {
         g_level = p.nivel;
     }
     static int k;
-    if (++k % 2 == 0) NapTick(now);  // a cada 4 s
+    if (++k % 4 == 0) NapTick(now);  // a cada 8 s (metade do trabalho de EnumWindows/Regiões)
     HelpersTick(now);
 }
 

@@ -675,12 +675,25 @@ std::wstring ClockText() {
 struct IconCache { HICON icon; UINT px; std::vector<BYTE> bgra; };
 std::vector<IconCache> g_iconCache;
 
+static UINT IconNativeSize(HICON ic) {
+    ICONINFO ii{};
+    if (!GetIconInfo(ic, &ii)) return 0;
+    BITMAP bm{};
+    HBITMAP alvo = ii.hbmColor ? ii.hbmColor : ii.hbmMask;
+    UINT n = (alvo && GetObjectW(alvo, sizeof(bm), &bm) && bm.bmWidth > 0) ? (UINT)bm.bmWidth : 0;
+    if (ii.hbmColor) DeleteObject(ii.hbmColor);
+    if (ii.hbmMask) DeleteObject(ii.hbmMask);
+    return n;
+}
+
 const std::vector<BYTE>& IconPixels(HICON ic, UINT px) {
     for (auto& c : g_iconCache) if (c.icon == ic && c.px == px) return c.bgra;
     if (g_iconCache.size() > 64) g_iconCache.clear();
-    // desenhado 4× maior e reduzido pela média de cada bloco 4×4 (anti-aliasing): em 1080p (17 px) o DrawIconEx
-    // esticava o ícone de 16/32 px pelo vizinho mais próximo e a borda saía serrilhada
-    const UINT SS = 4, R = px * SS;
+    // PR #459: ícone pequeno nativo (16/20/24/32 px) vai 1:1 centrado sem borrado de 4×; os outros reduzem 4×4
+    UINT nat = IconNativeSize(ic);
+    bool exato = nat != 0 && nat <= px && nat + 4 >= px;
+    const UINT SS = exato ? 1 : 4, R = px * SS;
+    const int off = exato ? (int)((px - nat) / 2) : 0, dsz = exato ? (int)nat : (int)R;
     BITMAPINFO bi{}; bi.bmiHeader = { sizeof(BITMAPINFOHEADER), (LONG)R, -(LONG)R, 1, 32, BI_RGB };
     void *pb, *pw;
     HDC dc = CreateCompatibleDC(nullptr);
@@ -695,8 +708,8 @@ const std::vector<BYTE>& IconPixels(HICON ic, UINT px) {
         return g_iconCache.back().bgra;
     }
     memset(pw, 0xFF, R * R * 4);
-    HGDIOBJ old = SelectObject(dc, b); DrawIconEx(dc, 0, 0, ic, R, R, 0, nullptr, DI_NORMAL);
-    SelectObject(dc, w); DrawIconEx(dc, 0, 0, ic, R, R, 0, nullptr, DI_NORMAL);
+    HGDIOBJ old = SelectObject(dc, b); DrawIconEx(dc, off, off, ic, dsz, dsz, 0, nullptr, DI_NORMAL);
+    SelectObject(dc, w); DrawIconEx(dc, off, off, ic, dsz, dsz, 0, nullptr, DI_NORMAL);
     SelectObject(dc, old);
     auto* B = (BYTE*)pb; auto* W = (BYTE*)pw;
     for (UINT y = 0; y < px; y++)
@@ -2157,6 +2170,11 @@ void Click(D2D1_POINT_2F p, bool right) {
     int hit = -1;
     for (int i = 0; i < (int)g_hits.size(); i++)
         if (p.x >= g_hits[i].r.left && p.x < g_hits[i].r.right) { hit = i; break; }
+    // PR #552: clicar na barra fecha os outros painéis abertos (Som, Central de Controle, Notificações)
+    int tipo = hit >= 0 ? (int)g_hits[hit].kind : -1;
+    if (tipo != K_SOUND && som::IsOpen()) { RECT empty{}; som::Toggle(empty); }
+    if (!(tipo == K_CC && !right) && central::IsOpen()) central::Toggle();
+    if (!(tipo == K_CLOCK && !right) && notificacoes::IsOpen()) notificacoes::Toggle();
     if (hit < 0) return;
     if (!right && hit == g_closedHit && GetTickCount() - g_closedHitAt < 400) { g_closedHit = -1; return; }  // clique no mesmo título: só fechou
     g_closedHit = -1;

@@ -55,56 +55,54 @@ anim::Panel anim::PanelIn(double ms) {
     Panel p;
     if (reduceMotion) return p;  // Reduzir Movimento: aparece na hora (o Spotlight do Mac também)
     if (liquid::On()) {
-        p.fade = EaseOut(std::min(1.f, t / 0.08f));
-        p.scale = 0.98f + 0.02f * OutExpo(std::min(1.f, t / 0.30f));
-        p.done = ms >= 300;
+        p.fade = EaseOut(std::min(1.f, t / 0.06f));
+        p.scale = 0.98f + 0.02f * OutExpo(std::min(1.f, t / 0.20f));
+        p.done = ms >= 200;
         return p;
     }
-    p.fade = Ease(std::min(1.f, t / 0.18f));
-    p.scale = 0.96f + 0.04f * Spring(t, 0.30f, 0.78f);
-    p.done = ms >= 520;
+    p.fade = EaseOut(std::min(1.f, t / 0.10f));
+    p.scale = 0.96f + 0.04f * Spring(t, 0.18f, 0.84f);
+    p.done = ms >= 260;
     return p;
 }
 
 anim::Panel anim::PanelOut(double ms) {
     if (reduceMotion) {  // fade curto, sem encolher
         Panel p;
-        float u = std::min(1.f, (float)(ms / 120.0));
-        p.fade = 1 - u; p.done = ms >= 120;
+        float u = std::min(1.f, (float)(ms / 90.0));
+        p.fade = 1 - u; p.done = ms >= 90;
         return p;
     }
     if (liquid::On()) {
         Panel p;
-        float u = std::min(1.f, (float)(ms / 100.0));
+        float u = std::min(1.f, (float)(ms / 90.0));
         p.fade = 1 - OutExpo(u);
         p.scale = 0.98f + 0.02f * (1 - u);
-        p.done = ms >= 100;
+        p.done = ms >= 90;
         return p;
     }
-    float t = 1 - std::min(1.f, (float)(ms / PANEL_OUT_MS));
+    float t = 1 - std::min(1.f, (float)(ms / 120.0));
     Panel p;
     p.fade = t * t;
     p.scale = 0.96f + 0.04f * p.fade;
-    p.done = ms >= PANEL_OUT_MS;
+    p.done = ms >= 120;
     return p;
 }
 
-// Central de Controle do Tahoe (guia, seções 53 e 44): nasce colada na barra com ~95 % da largura e cresce em
-// ~100 ms; os módulos aparecem com fade de ~250 ms. Fechando: fade linear de ~220 ms, encolhendo para ~88 %.
 anim::Panel anim::CCIn(double ms) {
     float t = (float)(ms / 1000.0);
     Panel p;
-    p.fade = EaseOut(std::min(1.f, t / 0.25f));
-    p.scale = reduceMotion ? 1.f : 0.95f + 0.05f * Bezier(std::min(1.f, t / 0.10f), 0.2f, 0.9f, 0.3f, 1);  // Reduzir Movimento: só o fade
-    p.done = ms >= 260;
+    p.fade = EaseOut(std::min(1.f, t / 0.14f));
+    p.scale = reduceMotion ? 1.f : 0.95f + 0.05f * Bezier(std::min(1.f, t / 0.09f), 0.2f, 0.9f, 0.3f, 1);
+    p.done = ms >= 170;
     return p;
 }
 anim::Panel anim::CCOut(double ms) {
     Panel p;
-    float D = reduceMotion ? 270.f : 220.f;  // Reduzir Movimento: fade de ~0,27 s, sem encolher (medido)
+    float D = reduceMotion ? 160.f : 130.f;
     float u = std::min(1.f, (float)(ms / D));
     p.fade = 1 - u;
-    p.scale = reduceMotion ? 1.f : 1 - 0.12f * EaseInOut(u);
+    p.scale = reduceMotion ? 1.f : 1 - 0.10f * EaseInOut(u);
     p.done = ms >= D;
     return p;
 }

@@ -90,7 +90,7 @@ void StartOpenAnim(Level* lv) {
     if (lv->glass && lv->back) backdrop::Fade(lv->back, 0.f, 1.f, 0, 0);
     dev->Commit();
     g_openAnimT0 = anim::Now();
-    if (g_host) SetTimer(g_host, T_OPENANIM, 24, nullptr);
+    if (g_host) SetTimer(g_host, T_OPENANIM, 16, nullptr);
 }
 DWORD g_selfPid;
 IDWriteTextFormat *g_tf, *g_tfR, *g_tfIcon;
@@ -737,7 +737,7 @@ LRESULT CALLBACK HostProc(HWND h, UINT m, WPARAM w, LPARAM l) {
     }
     if (m == WM_TIMER && w == T_OPENANIM) {
         if (!g_openAnimLv || std::find(g_levels.begin(), g_levels.end(), g_openAnimLv) == g_levels.end()) { StopOpenAnim(); return 0; }
-        float u = std::min(1.f, (float)((anim::Now() - g_openAnimT0) / 90.0));
+        float u = std::min(1.f, (float)((anim::Now() - g_openAnimT0) / 70.0));
         float e = anim::EaseOut(u);
         if (g_openAnimFx) g_openAnimFx->SetOpacity(e);
         if (g_openAnimLv->glass && g_openAnimLv->back) backdrop::Fade(g_openAnimLv->back, e, 1.f, 0, 0);

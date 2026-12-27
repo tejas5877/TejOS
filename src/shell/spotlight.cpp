@@ -2273,7 +2273,7 @@ bool Step() {
         g_h = targetH;
         moving |= now - g_panelInAt < 160;  // (inclui a espera antes de começar)
     } else
-    moving |= ease(g_h, targetH, 0.045f);  // cresce/encolhe rápido, como o do Mac
+    moving |= ease(g_h, targetH, 0.032f);  // cresce/encolhe ágil e suave
     // rolagem para mostrar o escolhido (com o cabeçalho dele)
     if (g_sel >= 0 && g_sel < (int)g_rows.size()) {
         float top = g_rows[g_sel].r.top, bot = g_rows[g_sel].r.bottom;
@@ -2287,17 +2287,17 @@ bool Step() {
             if (top - g_scroll < 4) g_scroll = std::max(0.f, top - 4);
         }
         if (g_selTop < 0) { g_selTop = g_rows[g_sel].r.top; g_selBot = g_rows[g_sel].r.bottom; }  // primeira vez: sem deslizar
-        moving |= ease(g_selTop, g_rows[g_sel].r.top, 0.05f);
-        moving |= ease(g_selBot, g_rows[g_sel].r.bottom, 0.05f);
+        moving |= ease(g_selTop, g_rows[g_sel].r.top, 0.035f);
+        moving |= ease(g_selBot, g_rows[g_sel].r.bottom, 0.035f);
     } else g_selTop = g_selBot = -1;
-    moving |= ease(g_scrollNow, g_scroll, 0.06f);
+    moving |= ease(g_scrollNow, g_scroll, 0.045f);
     if (g_open) {
-        moving |= now - g_openAt < 520;  // a mola de abrir assenta
+        moving |= now - g_openAt < 270;  // a mola de abrir assenta
         if (liquid::On()) moving |= GooAnimating();  // os círculos saindo da cápsula
     } else if (g_visible) {
         // fechando. Antes este ramo também pegava o Spotlight ABERTO sem o Liquid Glass (Sequoia): a janela
         // sumia no 2º quadro e o relógio de quadros ficava ligado para sempre (11/11/2026, VM com liquid_glass=0)
-        if (now - g_closeAt >= 160) {  // terminou de fechar
+        if (now - g_closeAt >= 120) {  // terminou de fechar
             g_visible = false;
             ShowWindow(g_wnd, SW_HIDE);
             ShowWindow(g_back, SW_HIDE);

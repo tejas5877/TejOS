@@ -1066,6 +1066,32 @@ LRESULT CALLBACK Proc(HWND h, UINT m, WPARAM wp, LPARAM lp) {
     return DefWindowProcW(h, m, wp, lp);
 }
 
+unsigned g_dirtyMask = 0;
+bool WidgetOccluded(HWND wnd) {
+    RECT r{};
+    if (!wnd || !IsWindowVisible(wnd) || !GetWindowRect(wnd, &r) || r.right <= r.left || r.bottom <= r.top) return true;
+    HRGN vis = CreateRectRgnIndirect(&r);
+    if (!vis) return false;
+    bool hidden = false;
+    for (HWND w = GetWindow(wnd, GW_HWNDPREV); w; w = GetWindow(w, GW_HWNDPREV)) {
+        if (!IsWindowVisible(w) || IsIconic(w) || apps::IsShellWindow(w)) continue;
+        LONG_PTR ex = GetWindowLongPtrW(w, GWL_EXSTYLE);
+        if ((ex & WS_EX_TOOLWINDOW) || ((ex & WS_EX_LAYERED) && (ex & WS_EX_TRANSPARENT))) continue;
+        DWORD cl = 0; DwmGetWindowAttribute(w, DWMWA_CLOAKED, &cl, sizeof(cl));
+        if (cl) continue;
+        RECT wr{};
+        if (FAILED(DwmGetWindowAttribute(w, DWMWA_EXTENDED_FRAME_BOUNDS, &wr, sizeof(wr)))) GetWindowRect(w, &wr);
+        RECT inter{};
+        if (!IntersectRect(&inter, &r, &wr)) continue;
+        HRGN cover = CreateRectRgnIndirect(&inter);
+        int k = CombineRgn(vis, vis, cover, RGN_DIFF);
+        DeleteObject(cover);
+        if (k == NULLREGION) { hidden = true; break; }
+    }
+    DeleteObject(vis);
+    return hidden;
+}
+
 const UINT WM_WG_DESK = WM_APP + 62;
 // a mesa veio para a frente (Win+D, "mostrar a área de trabalho", clique na mesa): os widgets sobem na hora
 // (antes só na conferência de 3 s: no Win+D eles demoravam a aparecer)
@@ -1077,7 +1103,7 @@ void CALLBACK OnForeground(HWINEVENTHOOK, DWORD, HWND h, LONG obj, LONG, DWORD, 
 
 LRESULT CALLBACK TimerProc(HWND h, UINT m, WPARAM wp, LPARAM lp) {
     if (m == WM_WG_FRAME) { Frame(); return 0; }
-    if (m == WM_WG_DESK) { if (!g_drag) for (auto& w : g_w) if (w.on && BelowDesktop(w)) { for (auto& x : g_w) if (x.on) PlaceAtDesktop(x); break; } return 0; }
+    if (m == WM_WG_DESK) { if (!g_drag) for (auto& w : g_w) if (w.on && BelowDesktop(w)) { for (auto& x : g_w) if (x.on) PlaceAtDesktop(x); break; } if (g_dirtyMask) for (auto& w : g_w) if (w.on && (g_dirtyMask & (1u << w.kind))) { g_dirtyMask &= ~(1u << w.kind); Paint(w); } return 0; }
     if (m == WM_WX_READY) { for (auto& w : g_w) if (w.kind == K_WEATHER || w.kind == K_SUN) Paint(w); return 0; }
     if (m == WM_TIMER && wp == 1) {
         SYSTEMTIME t; GetLocalTime(&t);
@@ -1105,7 +1131,10 @@ LRESULT CALLBACK TimerProc(HWND h, UINT m, WPARAM wp, LPARAM lp) {
         for (auto& w : g_w) {
             if (!w.on) continue;
             if (below) PlaceAtDesktop(w);
-            if (all || w.kind == K_CLOCK || w.kind == K_WORLD) Paint(w);
+            bool tickClock = (w.kind == K_CLOCK || w.kind == K_WORLD);
+            if (WidgetOccluded(w.wnd)) { if (all || tickClock) g_dirtyMask |= (1u << w.kind); continue; }
+            bool dirty = (g_dirtyMask & (1u << w.kind)) != 0;
+            if (all || tickClock || dirty) { g_dirtyMask &= ~(1u << w.kind); Paint(w); }
         }
         return 0;
     }

@@ -97,7 +97,7 @@ HWND g_owner;
 // ícones, porque a miniatura do DWM é sempre desenhada por cima da janela onde está — assim o seletinho do
 // app (desenhado na janela dos ícones) fica por cima dela.
 // o espaço de uma minimizada abre e fecha aos poucos, como no Mac (antes o Dock pulava de tamanho no fim)
-const double SLOT_MS = 300;
+const double SLOT_MS = 190;
 // Apps entrando e saindo do Dock: o espaço abre/fecha aos poucos e o ícone cresce/encolhe junto (como no
 // Mac; antes os vizinhos pulavam de lugar). O que sai fica como "fantasma" até o espaço fechar.
 struct Ghost { std::wstring id; bool mac = false, finder = false; double t0 = 0; int pos = 0; };
@@ -194,6 +194,7 @@ bool SlotSettled(const Item& it) { return !it.leaving && SlotFactor(it) >= 0.999
 const UINT WM_DOCKFRAME = WM_APP + 40;
 const UINT_PTR TIMER_DISPLAYS = 7102;
 const UINT_PTR TIMER_HIDECHECK = 7101;  // ocultação parada: olha o mouse e as janelas sem redesenhar
+const UINT_PTR TIMER_SAIDA = 7103;      // confere se o ponteiro ainda está no Dock (ampliação não fica presa)
 IDWriteTextFormat* g_tfLabel;
 bool g_trashFull = false;
 
@@ -521,22 +522,32 @@ void Layout() {
     // Tahoe (guia, seção 63): curva cos² com alcance de ~3,5 ícones para cada lado (medido 85/82/74/65 com 64 de base)
     float M = g_large / View().tile, R = TAHOE_DOCK ? 3.5f : 2.6f;
     std::vector<float> wv;
-    float total = PAD_X * 2;
+    float total = PAD_X * 2, totalCheio = PAD_X * 2;
+    float mx = View().mouseX >= 0 ? View().mouseX : View().lastMouseX;
     for (size_t i = 0; i < View().items.size(); i++) {
-        float s = 1;
-        float mx = View().mouseX >= 0 ? View().mouseX : View().lastMouseX;
+        float s = 1, sCheio = 1;
         if (g_magnify && mx >= 0 && View().magAmt > 0.001f && View().items[i].kind != I_SEP && !View().dragging) {
             float d = std::fabs(mx - (left0 + c0[i])) / slot;
-            if (d < R) { float k = std::cos(d / R * 3.14159f / 2); s = 1 + (M - 1) * k * k * View().magAmt; }
+            if (d < R) {
+                float k = std::cos(d / R * 3.14159f / 2);
+                s = 1 + (M - 1) * k * k * View().magAmt;
+                sCheio = 1 + (M - 1) * k * k;
+            }
         }
-        float sepS = 1;  // Tahoe (guia, seção 63): o separador também cresce perto do ponteiro (31 → 40 com 64)
+        float sepS = 1, sepCheio = 1;  // Tahoe (guia, seção 63): o separador também cresce perto do ponteiro (31 → 40 com 64)
         if (TAHOE_DOCK && g_magnify && mx >= 0 && View().magAmt > 0.001f && View().items[i].kind == I_SEP && !View().dragging) {
             float d = std::fabs(mx - (left0 + c0[i])) / slot;
-            if (d < R) { float k = std::cos(d / R * 3.14159f / 2); sepS = 1 + (40.f / 31.f - 1) * k * k * View().magAmt; }
+            if (d < R) {
+                float k = std::cos(d / R * 3.14159f / 2);
+                sepS = 1 + (40.f / 31.f - 1) * k * k * View().magAmt;
+                sepCheio = 1 + (40.f / 31.f - 1) * k * k;
+            }
         }
         View().items[i].size = View().items[i].kind == I_SEP ? 0 : View().tile * s;
-        wv.push_back(View().items[i].kind == I_SEP ? SEP_W * sepS : slot * s * (View().items[i].kind == I_MINWIN ? SlotFactor(View().items[i]) : AppFactor(View().items[i])));
+        float fator = View().items[i].kind == I_MINWIN ? SlotFactor(View().items[i]) : AppFactor(View().items[i]);
+        wv.push_back(View().items[i].kind == I_SEP ? SEP_W * sepS : slot * s * fator);
         total += wv.back();
+        totalCheio += View().items[i].kind == I_SEP ? SEP_W * sepCheio : slot * sCheio * fator;
     }
     // Arrastando um app fixo: os outros abrem espaço ao vivo onde ele cairia (como no Mac); arrastado
     // para fora do Dock, o lugar dele fecha. View().dragTo guarda a posição de destino (índice em apps::list).
@@ -597,7 +608,8 @@ void Layout() {
     float H = WinH();
     float hide = (1 - anim::EaseInOut(View().reveal)) * (View().tile + PAD_TOP + PAD_BOTTOM + MARGIN + 2);  // ocultar/mostrar com a curva do Mac
     float bottom = H - MARGIN + hide;
-    View().bg = D2D1::RectF((W - total) / 2, bottom - (View().tile + PAD_TOP + PAD_BOTTOM), (W + total) / 2, bottom);
+    float largura = (g_magnify && View().mouseX >= 0 && View().magAmt < 0.999f && !View().dragging) ? std::max(total, totalCheio) : total;
+    View().bg = D2D1::RectF((W - largura) / 2, bottom - (View().tile + PAD_TOP + PAD_BOTTOM), (W + largura) / 2, bottom);
 }
 
 // Ícone do pacote do Sequoia por nome (Downloads, Lixeira), em cache por render target.
@@ -2409,6 +2421,7 @@ LRESULT CALLBACK IconsProc(HWND h, UINT m, WPARAM w, LPARAM l) {
         }
         bool entering = View().mouseX < 0;
         View().mouseX = View().lastMouseX = x;
+        SetTimer(h, TIMER_SAIDA, 150, nullptr);
         if (entering && g_magnify) RaiseLayers();
         if (Animating()) ui::FrameClock(View().icons, WM_DOCKFRAME, true);
         int hv = HitTest(x, y);
@@ -2419,7 +2432,7 @@ LRESULT CALLBACK IconsProc(HWND h, UINT m, WPARAM w, LPARAM l) {
             } else if (g_prevPendingItem != hv || g_prevHost != h) {
                 g_prevPendingItem = hv;
                 g_prevHost = h;
-                SetTimer(h, TIMER_PREV_SHOW, 220, nullptr);
+                SetTimer(h, TIMER_PREV_SHOW, 170, nullptr);
             }
         } else {
             KillTimer(h, TIMER_PREV_SHOW); g_prevPendingItem = -1;
@@ -2429,6 +2442,7 @@ LRESULT CALLBACK IconsProc(HWND h, UINT m, WPARAM w, LPARAM l) {
         return 0;
     }
     case WM_MOUSELEAVE:
+        KillTimer(h, TIMER_SAIDA);
         if (!View().dragging) { View().mouseX = -1; View().hover = -1; if (Animating()) ui::FrameClock(View().icons, WM_DOCKFRAME, true); Paint(); }
         KillTimer(h, TIMER_PREV_SHOW); g_prevPendingItem = -1;
         if (g_prevOpen) SetTimer(h, TIMER_PREV_HIDE, 150, nullptr);
@@ -2541,6 +2555,21 @@ LRESULT CALLBACK IconsProc(HWND h, UINT m, WPARAM w, LPARAM l) {
             if (!overPrev) { HidePreviews(); Paint(); }
             return 0;
         }
+        if (w == TIMER_SAIDA) {
+            if (View().mouseX < 0) { KillTimer(h, TIMER_SAIDA); return 0; }
+            if (View().dragging || View().press >= 0) return 0;
+            POINT c; GetCursorPos(&c);
+            HWND sob = WindowFromPoint(c);
+            bool fora = sob != h && GetAncestor(sob, GA_ROOT) != h;
+            if (fora || View().reveal < 0.5f) {
+                KillTimer(h, TIMER_SAIDA);
+                if (g_prevOpen) SetTimer(h, TIMER_PREV_HIDE, 150, nullptr);
+                View().mouseX = -1; View().hover = -1;
+                ui::FrameClock(View().icons, WM_DOCKFRAME, true);
+                Paint();
+            }
+            return 0;
+        }
         if (w == TIMER_HIDECHECK) {
             if (View().fullscreen) {
                 if (bloqueio::Active() || jogo::Ativo()) return 0;
@@ -2569,14 +2598,14 @@ LRESULT CALLBACK IconsProc(HWND h, UINT m, WPARAM w, LPARAM l) {
             double now = anim::Now();
             float dt = View().lastFrame ? (float)std::clamp((now - View().lastFrame) / 1000.0, 0.0, 0.05) : 0.016f;
             View().lastFrame = now;
-            // ampliação: chega ao alvo em ~0,15 s (exponencial por tempo, igual em 60 ou 144 Hz)
+            // ampliação: chega ao alvo em ~0,11 s (exponencial por tempo, igual em 60 ou 144 Hz)
             float magTarget = View().mouseX >= 0 && !View().dragging ? 1.f : 0.f;
-            View().magAmt += (magTarget - View().magAmt) * (1 - std::exp(-dt / 0.05f));
+            View().magAmt += (magTarget - View().magAmt) * (1 - std::exp(-dt / 0.035f));
             if (std::fabs(magTarget - View().magAmt) < 0.002f) View().magAmt = magTarget;
             bool wasHidden = View().hidden;
             if (g_autohide || View().fsPeek) {  // aparece com o mouse na borda de baixo
                 View().hidden = WantHidden();
-                View().reveal = std::clamp(View().reveal + (View().hidden ? -dt : dt) / 0.32f, 0.f, 1.f);  // 0,32 s, com a curva do Mac
+                View().reveal = std::clamp(View().reveal + (View().hidden ? -dt : dt) / 0.18f, 0.f, 1.f);  // 0,18 s, rápido e fluido
             } else View().reveal = 1;
             if (wasHidden && !View().hidden) {
                 SetWindowPos(View().icons, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW);

@@ -14,13 +14,17 @@
 
 namespace {
 
-HWINEVENTHOOK g_move, g_show;
+HWINEVENTHOOK g_move, g_show, g_minEnd;
 
 bool Candidate(HWND h) {
     if (!IsWindow(h) || GetAncestor(h, GA_ROOT) != h || !IsWindowVisible(h) || IsIconic(h) || IsZoomed(h)) return false;
     LONG st = GetWindowLongW(h, GWL_STYLE), ex = GetWindowLongW(h, GWL_EXSTYLE);
     if ((st & WS_CHILD) || (ex & (WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE | WS_EX_TOPMOST))) return false;
-    if (!(st & WS_CAPTION) && !(st & WS_THICKFRAME)) return false;  // popups sem moldura (menus, avisos, splash)
+    // inclui janelas custom-chrome/sem moldura clássica quando são janelas de app reais com título e porte mínimo
+    if (!(st & WS_CAPTION) && !(st & WS_THICKFRAME)) {
+        if (GetWindowTextLengthW(h) <= 0) return false;
+        RECT r{}; if (!GetWindowRect(h, &r) || r.right - r.left < 260 || r.bottom - r.top < 180) return false;
+    }
     if (shell::Nossa(h)) return false;
     if (palco::Estacionada(h)) return false;  // o Organizador Visual a deixou fora da tela de propósito
     if (GetPropW(h, L"MacJanelaAmpliada")) return false;  // ampliada pelo botão verde: já ocupa a área certa
@@ -34,7 +38,7 @@ std::vector<HWND> g_sliding;
 std::mutex g_slideMx;
 
 void SlideThread(HWND h, RECT from, RECT to) {
-    const double DUR = 180;
+    const double DUR = 125;
     double t0 = anim::Now();
     for (;;) {
         DwmFlush();
@@ -121,7 +125,15 @@ void Clamp(HWND h, bool naHora = false) {
 }
 
 void CALLBACK OnMoveEnd(HWINEVENTHOOK, DWORD, HWND h, LONG obj, LONG child, DWORD, DWORD) {
-    if (obj == OBJID_WINDOW && child == CHILDID_SELF) Clamp(h);
+    if (obj != OBJID_WINDOW || child != CHILDID_SELF) return;
+    if (IsZoomed(h)) limites::Maximizada(h);
+    else Clamp(h);
+}
+
+void CALLBACK OnMinEnd(HWINEVENTHOOK, DWORD, HWND h, LONG obj, LONG child, DWORD, DWORD) {
+    if (obj != OBJID_WINDOW || child != CHILDID_SELF) return;
+    if (IsZoomed(h)) limites::Maximizada(h);
+    else limites::EnforceTop(h);
 }
 
 // Confere de novo um pouco depois: apps como o Ableton aparecem pequenos e só depois crescem para o tamanho
@@ -192,6 +204,7 @@ void limites::Start() {
     if (shell::Setting(L"limitar_janelas", L"1") != L"1") return;
     if (!g_move) g_move = SetWinEventHook(EVENT_SYSTEM_MOVESIZEEND, EVENT_SYSTEM_MOVESIZEEND, nullptr, OnMoveEnd, 0, 0, WINEVENT_OUTOFCONTEXT | shell::SemProprio());
     if (!g_show) g_show = SetWinEventHook(EVENT_OBJECT_SHOW, EVENT_OBJECT_SHOW, nullptr, OnShow, 0, 0, WINEVENT_OUTOFCONTEXT | shell::SemProprio());
+    if (!g_minEnd) g_minEnd = SetWinEventHook(EVENT_SYSTEM_MINIMIZEEND, EVENT_SYSTEM_MINIMIZEEND, nullptr, OnMinEnd, 0, 0, WINEVENT_OUTOFCONTEXT | shell::SemProprio());
     // as que já estavam abertas (Shell reiniciado, ou janela grande de antes passando por baixo do Dock)
     EnumWindows([](HWND h, LPARAM) -> BOOL {
         if (IsZoomed(h)) limites::Maximizada(h);
@@ -204,15 +217,68 @@ void limites::Start() {
 void limites::Stop() {
     if (g_move) { UnhookWinEvent(g_move); g_move = nullptr; }
     if (g_show) { UnhookWinEvent(g_show); g_show = nullptr; }
+    if (g_minEnd) { UnhookWinEvent(g_minEnd); g_minEnd = nullptr; }
     if (g_recheckTimer) { KillTimer(nullptr, g_recheckTimer); g_recheckTimer = 0; }
     g_rechecks.clear();
+}
+
+void limites::EnforceTop(HWND h) {
+    static std::set<HWND> feitas;
+    static std::map<HWND, std::pair<RECT, int>> antes;
+    static std::map<HWND, DWORD> quando;
+    if (!h || shell::Setting(L"limitar_janelas", L"1") != L"1") return;
+    if (!IsWindow(h) || IsZoomed(h) || IsIconic(h) || !Candidate(h)) { feitas.erase(h); antes.erase(h); return; }
+    if (feitas.count(h) || InMoveSize(h) || GetAsyncKeyState(VK_LBUTTON) < 0) return;
+    RECT wr{}, vis{};
+    if (!GetWindowRect(h, &wr) || wr.left <= -30000 || wr.top <= -30000) return;
+    if (FAILED(DwmGetWindowAttribute(h, DWMWA_EXTENDED_FRAME_BOUNDS, &vis, sizeof(vis)))) vis = wr;
+    RECT box;
+    if (GetPropW(h, L"MacJanela") && GetWindowRgnBox(h, &box) != ERROR && box.right > box.left)
+        vis = { wr.left + box.left, wr.top + box.top, wr.left + box.right, wr.top + box.bottom };
+    HMONITOR hm = MonitorFromRect(&vis, MONITOR_DEFAULTTONEAREST);
+    MONITORINFO mi{ sizeof(mi) };
+    if (!GetMonitorInfoW(hm, &mi)) return;
+    RECT wa = shell::WorkAreaFor(hm), mon = mi.rcMonitor;
+    if (wa.top <= mon.top) return;
+    if (vis.left <= mon.left && vis.top <= mon.top && vis.right >= mon.right && vis.bottom >= mon.bottom) return;  // fullscreen real
+    if (vis.top >= wa.top) { antes.erase(h); return; }
+    int w = vis.right - vis.left, hh = vis.bottom - vis.top;
+    if (w < 200 || hh < 120) return;
+    if (feitas.size() > 64) feitas.clear();
+    if (antes.size() > 64) antes.clear();
+    if (quando.size() > 64) quando.clear();
+    auto& a = antes[h];
+    if (a.second > 0 && EqualRect(&a.first, &wr) && GetTickCount() - quando[h] < 1200) return;
+    if (a.second >= 3 || (a.second > 0 && EqualRect(&a.first, &wr))) { feitas.insert(h); return; }
+    a.first = wr; a.second++;
+    quando[h] = GetTickCount();
+    int dy = wa.top - vis.top;
+    int newH = hh;
+    bool resizable = (GetWindowLongW(h, GWL_STYLE) & WS_THICKFRAME) || GetPropW(h, L"MacJanela") ||
+                     (vis.left <= mon.left + 8 && vis.right >= mon.right - 8);
+    if (vis.top + dy + newH > wa.bottom && resizable) newH = std::max(120, (int)(wa.bottom - (vis.top + dy)));
+    int dt = vis.top - wr.top, db = wr.bottom - vis.bottom;
+    int bl = vis.left - wr.left, brr = wr.right - vis.right;
+    SetWindowPos(h, nullptr, wr.left, wr.top + dy, w + bl + brr, newH + dt + db,
+                 SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOOWNERZORDER | SWP_ASYNCWINDOWPOS);
+    wchar_t c[64] = {}; GetClassNameW(h, c, 64);
+    Log(L"limites: '%ls' abaixo da barra de menus (top %d -> %d)", c, vis.top, wa.top);
+}
+
+void limites::OnWorkArea() {
+    if (shell::Setting(L"limitar_janelas", L"1") != L"1") return;
+    EnumWindows([](HWND h, LPARAM) -> BOOL {
+        if (IsZoomed(h)) limites::Maximizada(h);
+        else limites::EnforceTop(h);
+        return TRUE;
+    }, 0);
 }
 
 // Maximizada por cima da barra de menus e do Dock (issue #24, 21/11/2026): alguns apps calculam sozinhos o tamanho de
 // maximizada (o Bloco de Notas novo, apps WinUI de barra própria) e ocupam o monitor inteiro, sem olhar a área de
 // trabalho do Shell: o conteúdo de cima e de baixo ficava escondido atrás da barra e do Dock. A janela volta para a
-// área de trabalho, com as bordas invisíveis dela para fora (como uma maximizada comum). Só janelas com barra de título
-// (tela cheia de jogo/vídeo não tem) e no máximo 3 vezes por janela em 10 s, para não brigar com um app que insista.
+// área de trabalho, com as bordas invisíveis dela para fora (como uma maximizada comum). Só janelas de app (no máximo
+// 3 vezes por janela, para não brigar com um app que insista).
 void limites::Maximizada(HWND h) {
     // Até 3 vezes a cada vez que ela é maximizada (o Bloco de Notas refaz o tamanho depois da primeira e só a segunda
     // acerta). Quem volta exatamente para onde estava antes da correção insiste no lugar dele (o Photoshop maximiza com a
@@ -223,7 +289,8 @@ void limites::Maximizada(HWND h) {
     if (!h) return;
     if (!IsZoomed(h) || IsIconic(h)) { feitas.erase(h); antes.erase(h); okRects.erase(h); return; }
     if (!IsWindowVisible(h) || apps::IsShellWindow(h) || feitas.count(h)) return;
-    if ((GetWindowLongW(h, GWL_STYLE) & WS_CAPTION) != WS_CAPTION || GetPropW(h, L"MacJanela")) return;  // a da DLL usa o ampliar
+    LONG st = GetWindowLongW(h, GWL_STYLE), ex = GetWindowLongW(h, GWL_EXSTYLE);
+    if ((st & WS_CHILD) || (ex & WS_EX_TOOLWINDOW) || GetPropW(h, L"MacJanela")) return;  // a da DLL usa o ampliar
     RECT wr;
     if (!GetWindowRect(h, &wr)) return;
     if (auto it = okRects.find(h); it != okRects.end() && EqualRect(&it->second, &wr)) return;
@@ -235,9 +302,8 @@ void limites::Maximizada(HWND h) {
         okRects[h] = wr;
         return;
     }
-    UINT dpi = GetDpiForWindow(h);
-    int borda = IsSpotify(h) ? 0 : (GetSystemMetricsForDpi(SM_CYSIZEFRAME, dpi) + GetSystemMetricsForDpi(SM_CXPADDEDBORDER, dpi) + 2);
-    if (fb.top >= wa.top - borda && fb.bottom <= wa.bottom + borda) {
+    int borda = IsSpotify(h) ? 0 : 1;  // fb já exclui bordas invisíveis: 1 px só para arredondamento embaixo, 0 em cima
+    if (fb.top >= wa.top && fb.bottom <= wa.bottom + borda) {
         if (okRects.size() > 64) okRects.clear();
         okRects[h] = wr;
         return;  // dentro da área: nada a fazer
