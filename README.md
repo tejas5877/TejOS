@@ -6,15 +6,15 @@
 
 **macOS on top of Windows 11: menu bar, Dock, Finder, Spotlight, Control Center and Liquid Glass, in native C++.**
 
-[![Stars](https://img.shields.io/github/stars/renzyxx/WacOS?style=flat&logo=github&label=Stars)](https://github.com/renzyxx/WacOS/stargazers)
-[![Forks](https://img.shields.io/github/forks/renzyxx/WacOS?style=flat&logo=github&label=Forks)](https://github.com/renzyxx/WacOS/network/members)
-[![Downloads](https://img.shields.io/github/downloads/renzyxx/WacOS/total?style=flat&label=Downloads&color=brightgreen)](https://github.com/renzyxx/WacOS/releases)
-[![Latest release](https://img.shields.io/github/v/release/renzyxx/WacOS?style=flat&label=Release)](https://github.com/renzyxx/WacOS/releases/latest)
-[![Build](https://img.shields.io/github/actions/workflow/status/renzyxx/WacOS/build.yml?branch=main&style=flat&label=Build)](https://github.com/renzyxx/WacOS/actions/workflows/build.yml)
+[![Stars](https://img.shields.io/github/stars/tejas5877/WacOS?style=flat&logo=github&label=Stars)](https://github.com/tejas5877/WacOS/stargazers)
+[![Forks](https://img.shields.io/github/forks/tejas5877/WacOS?style=flat&logo=github&label=Forks)](https://github.com/tejas5877/WacOS/network/members)
+[![Downloads](https://img.shields.io/github/downloads/tejas5877/WacOS/total?style=flat&label=Downloads&color=brightgreen)](https://github.com/tejas5877/WacOS/releases)
+[![Latest release](https://img.shields.io/github/v/release/tejas5877/WacOS?style=flat&label=Release)](https://github.com/tejas5877/WacOS/releases/latest)
+[![Build](https://img.shields.io/github/actions/workflow/status/tejas5877/WacOS/build.yml?branch=main&style=flat&label=Build)](https://github.com/tejas5877/WacOS/actions/workflows/build.yml)
 ![Windows 11](https://img.shields.io/badge/Windows-11-0078D4?style=flat&logo=windows11&logoColor=white)
 ![C++](https://img.shields.io/badge/C%2B%2B-native-00599C?style=flat&logo=cplusplus&logoColor=white)
 
-[![Download WacOS](https://img.shields.io/badge/DOWNLOAD-WacOS_for_Windows_11-0A84FF?style=for-the-badge&logo=windows11&logoColor=white)](https://github.com/renzyxx/WacOS/releases/latest)
+[![Download WacOS](https://img.shields.io/badge/DOWNLOAD-WacOS_for_Windows_11-0A84FF?style=for-the-badge&logo=windows11&logoColor=white)](https://github.com/tejas5877/WacOS/releases/latest)
 [![Join the WacOS Discord](https://img.shields.io/badge/DISCORD-Join_us-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/bDVydgSKPv)
 [![Buy me a coffee](https://img.shields.io/badge/BUY_ME_A_COFFEE-renzyx-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/renzyx)
 
@@ -181,7 +181,7 @@ Gemini and Groq have free plans that are enough to get started.
 
 ## Install
 
-1. Download the `WacOS-<date>.zip` from the [latest release](https://github.com/renzyxx/WacOS/releases/latest).
+1. Download the `WacOS-<date>.zip` from the [latest release](https://github.com/tejas5877/WacOS/releases/latest).
 2. Extract it anywhere and open **`WacOSSetup.exe`**: one app that installs, updates, changes and uninstalls WacOS,
    in the style of the macOS Installer.
 
@@ -269,7 +269,7 @@ Fair question for anything that replaces your taskbar. You don't have to trust t
   build-12 package shows [1/66 on VirusTotal](https://www.virustotal.com/gui/file/310ab4f16824500a8d77225fef66a62e499c32d6d5484a8752b119b7f24e67f3),
   a single AI-based heuristic. The install scripts are plain PowerShell you can read: no inline C#, no hidden
   windows, and the updater checks the package's SHA-256 against the one GitHub publishes. If Microsoft Defender flags it on your PC, it's a false positive that has been
-  reported to Microsoft; please [open an issue](https://github.com/renzyxx/WacOS/issues) with the threat name.
+  reported to Microsoft; please [open an issue](https://github.com/tejas5877/WacOS/issues) with the threat name.
 
 ## Testing and stability
 
@@ -300,7 +300,7 @@ first install of build-18 or later needs one sign-out so the new title bar loade
 
 - **Dynamic Island**: more activities (inspired by [Atoll](https://github.com/Ebullioscopic/Atoll); no code copied).
 - **Signed releases**, so antivirus heuristics stop flagging the installer scripts.
-- Your idea? [Open an issue](https://github.com/renzyxx/WacOS/issues).
+- Your idea? [Open an issue](https://github.com/tejas5877/WacOS/issues).
 
 ## Support the project
 

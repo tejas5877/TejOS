@@ -8,7 +8,7 @@
 # Private repository: the GitHub token goes in %APPDATA%\Shell\github-token.txt (read-only is enough).
 param([switch]$Verificar, [string]$Saida = '', [string]$Bin = '')
 $ErrorActionPreference = 'Stop'
-$repo = 'renzyxx/WacOS'
+$repo = 'tejas5877/WacOS'
 if (-not $Bin) { $Bin = Join-Path $env:LOCALAPPDATA 'Programs\WacOS\bin' }
 $out = New-Object System.Collections.Generic.List[string]
 
@@ -53,10 +53,10 @@ catch {
         }
     } catch {}
     if (-not $rel) {
-        # Upstream renzyxx/WacOS unavailable/private: report current installed version as up-to-date so auto-update stays healthy.
+        # No published release yet or GitHub unreachable: keep installed version reported as up to date.
         if ($atual) {
             $out.Add("novo=$atual")
-            Fim 'WacOS is up to date (custom fork active).'
+            Fim 'WacOS is up to date.'
         }
         if ($code -eq 404) { Erro "no release found at github.com/$repo (private repository? put a token in $tf)" }
         Erro "could not reach GitHub ($apiErr)"
@@ -109,73 +109,14 @@ Write-Host 'Installing (only the files that changed; WacOS closes and reopens by
 & $script.FullName -Atualizar -Silencioso
 Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue
 
-# Persistent custom fork overlay: rebase local fork onto upstream, rebuild via GitHub Actions, redeploy WacOSShell.exe, and preserve tools.
+# Preserve local helper scripts from custom repo if configured.
 $repoCfg = Join-Path $env:APPDATA 'Shell\wacos-custom-repo.txt'
-$customRepo = if (Test-Path $repoCfg) { (Get-Content $repoCfg -TotalCount 1).Trim() } else { 'C:\Users\niraj\Downloads\New folder (3)\WacOS' }
-if ($customRepo -and (Test-Path (Join-Path $customRepo '.git')) -and (Get-Command git -ErrorAction SilentlyContinue) -and (Get-Command gh -ErrorAction SilentlyContinue)) {
-    Write-Host 'Reapplying persistent custom WacOS patches...'
-    $customTmp = Join-Path $env:TEMP ('wacos-custom-' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
-    try {
-        Push-Location $customRepo
-        $env:GIT_EDITOR = 'true'
-        git fetch origin --tags 2>$null
-        if ($LASTEXITCODE -eq 0) {
-            $hasCpp = git ls-tree -r --name-only origin/main -- src/shell/main.cpp 2>$null
-            if ($hasCpp) {
-                git rebase origin/main 2>$null
-                if ($LASTEXITCODE -ne 0) {
-                    git rebase --abort 2>$null
-                    Write-Host 'Rebase conflict detected; keeping current custom branch head.'
-                }
-            } else {
-                Write-Host 'Upstream switched away from C++ src/shell; keeping custom C++ fork head.'
-            }
-        }
-        $sha = (git rev-parse HEAD).Trim()
-        git push -u fork main --force 2>$null
-        Start-Sleep -Seconds 3
-        $runs = gh run list --repo tejas5877/WacOS --limit 1 --json databaseId,headSha,status | ConvertFrom-Json
-        if (-not $runs -or $runs[0].headSha -ne $sha) {
-            gh workflow run build.yml --repo tejas5877/WacOS 2>$null | Out-Null
-            Start-Sleep -Seconds 4
-            $runs = gh run list --repo tejas5877/WacOS --limit 1 --json databaseId,headSha,status | ConvertFrom-Json
-        }
-        if ($runs -and $runs[0].databaseId) {
-            gh run watch $runs[0].databaseId --repo tejas5877/WacOS --exit-status 2>$null | Out-Null
-            if ($LASTEXITCODE -eq 0) {
-                New-Item -ItemType Directory -Force -Path $customTmp | Out-Null
-                gh run download $runs[0].databaseId --repo tejas5877/WacOS --name WacOSShell --dir $customTmp 2>$null
-                $builtShell = Join-Path $customTmp 'WacOSShell.exe'
-                if (Test-Path $builtShell) {
-                    Get-Process WacOS* -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-                    Start-Sleep -Milliseconds 1000
-                    $destShell = Join-Path $Bin 'WacOSShell.exe'
-                    if (Test-Path $destShell) { Copy-Item $destShell ($destShell + '.upstream.bak') -Force }
-                    Copy-Item $builtShell $destShell -Force
-                    Copy-Item $builtShell ($destShell + '.custom.bak') -Force
-                    foreach ($dllName in @('WacOSWindow.dll', 'WacOSWindow32.dll')) {
-                        $builtDll = Join-Path $customTmp $dllName
-                        if (Test-Path $builtDll) { Copy-Item $builtDll (Join-Path $Bin $dllName) -Force }
-                    }
-                    $destTools = Join-Path (Split-Path $Bin -Parent) 'tools'
-                    foreach ($tfName in @('atualizar-github.ps1', 'backup-wacos.ps1', 'restore-win11.ps1')) {
-                        $srcTf = Join-Path $customRepo "tools\$tfName"
-                        if (Test-Path $srcTf) { Copy-Item $srcTf (Join-Path $destTools $tfName) -Force }
-                    }
-                    if (Get-ScheduledTask -TaskName 'WacOS' -ErrorAction SilentlyContinue) {
-                        Start-ScheduledTask -TaskName 'WacOS'
-                    } else {
-                        Start-Process $destShell -WorkingDirectory $Bin
-                    }
-                    Write-Host 'Custom WacOS patches reapplied.'
-                }
-            }
-        }
-    } catch {
-        Write-Host "Custom overlay warning: $($_.Exception.Message)"
-    } finally {
-        Pop-Location -ErrorAction SilentlyContinue
-        Remove-Item $customTmp -Recurse -Force -ErrorAction SilentlyContinue
+$customRepo = if (Test-Path $repoCfg) { (Get-Content $repoCfg -TotalCount 1).Trim() } else { '' }
+if ($customRepo -and (Test-Path (Join-Path $customRepo 'tools'))) {
+    $destTools = Join-Path (Split-Path $Bin -Parent) 'tools'
+    foreach ($tfName in @('atualizar-github.ps1', 'backup-wacos.ps1', 'restore-win11.ps1')) {
+        $srcTf = Join-Path $customRepo "tools\$tfName"
+        if (Test-Path $srcTf) { Copy-Item $srcTf (Join-Path $destTools $tfName) -Force }
     }
 }
 

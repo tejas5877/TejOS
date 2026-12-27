@@ -17,14 +17,14 @@ param([string]$Notas = '', [string]$RustDist = '', [switch]$SoRust)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 Set-Location $root
-$repo = 'renzyxx/WacOS'
+$repo = 'tejas5877/WacOS'
 $log = Join-Path $root 'dist\publicar.log'
 function L($s) { $s | Tee-Object -FilePath $log -Append | Write-Host }
 New-Item -ItemType Directory -Force (Join-Path $root 'dist') | Out-Null
 "" | Set-Content $log
 
-# o maior build-N + 1 (não a contagem: as builds 1 a 16 foram apagadas em 20/11/2026, na troca de licença)
-$n = (@(gh release list -R $repo --limit 1000 --json tagName --jq '.[].tagName' | Where-Object { $_ -match '^build-(\d+)$' } | ForEach-Object { [int]($_ -replace '^build-', '') }) + @(17) | Measure-Object -Maximum).Maximum + 1
+# o maior build-N + 1 (base mínimo 64 para seguir acima das builds anteriores)
+$n = (@(gh release list -R $repo --limit 1000 --json tagName --jq '.[].tagName' | Where-Object { $_ -match '^build-(\d+)$' } | ForEach-Object { [int]($_ -replace '^build-', '') }) + @(64) | Measure-Object -Maximum).Maximum + 1
 $tag = "build-$n"
 git push -q origin main 2>&1 | Out-Null
 $sha = (git rev-parse HEAD).Trim()
