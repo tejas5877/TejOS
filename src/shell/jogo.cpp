@@ -110,18 +110,19 @@ bool HasWindow(DWORD pid) {
     return c.found;
 }
 
-// Ganchos de EVENT_OBJECT_LOCATIONCHANGE (tela cheia, notificações, sombras, vidro): o Windows não deixa filtrar o
-// objeto, então cada movimento do CURSOR também chega ao Shell, uma vez por gancho. Num jogo (o cursor é recentrado a
-// cada quadro, mouse de 1000 Hz) eram milhares de avisos por segundo na thread principal; medido 20/11/2026, com o
-// vidro real já desligado: 43% de um núcleo logo depois de abrir. No modo jogo eles saem e voltam quando o jogo fecha.
-// Fora do modo jogo também pesava: eram 4 ganchos (vidro, tela cheia, notificações, sombras), então o Windows entregava
-// cada movimento do cursor (e de cada barra de rolagem, cursor de texto, controle filho de qualquer app) 4 vezes à
-// thread da interface, de processo para processo. Agora é UM gancho só, que joga fora na hora o que não é janela
-// (todos os que pedem só querem OBJID_WINDOW) e repassa o resto a cada um (23/11/2026, otimização de desempenho).
+// Ganchos de EVENT_OBJECT_LOCATIONCHANGE (tela cheia, notificações, sombras, vidro): antes o gancho era global
+// (idProcess=0), então cada movimento do mouse, barra de rolagem, cursor de texto e controle filho de QUALQUER app
+// (Chrome, Brave, Antigravity, BlueStacks) acordava a thread principal do Shell milhares de vezes por minuto (1.700–6.100/min
+// medidos em shell.log). Agora:
+//  - EVENT_SYSTEM_MOVESIZESTART / MOVESIZEEND continuam globais (só disparam ao arrastar/redimensionar uma janela);
+//  - EVENT_OBJECT_LOCATIONCHANGE fica preso ao PID da janela em foco (re-preso em jogo::Foreground), cortando o ruído
+//    de apps em segundo plano sem perder o rastreio de arraste, tela cheia, sombra ou vidro da janela ativa.
 struct Gancho { WINEVENTPROC fn; DWORD flags; };
 std::vector<Gancho> g_ganchos;
-HWINEVENTHOOK g_posicao;       // o gancho único (nullptr no modo jogo)
+HWINEVENTHOOK g_posicao;       // EVENT_OBJECT_LOCATIONCHANGE só do PID em foco (nullptr no modo jogo)
+HWINEVENTHOOK g_moveSize;      // EVENT_SYSTEM_MOVESIZESTART/END global (barato, só ao soltar/pegar janela)
 DWORD g_posicaoFlags;
+DWORD g_posicaoPid;
 unsigned g_avisos, g_deJanela;  // contagem para o log (Tick)
 void CALLBACK Posicao(HWINEVENTHOOK hk, DWORD ev, HWND h, LONG obj, LONG child, DWORD tid, DWORD t) {
     g_avisos++;
@@ -138,14 +139,32 @@ void CALLBACK Posicao(HWINEVENTHOOK hk, DWORD ev, HWND h, LONG obj, LONG child, 
         g.fn(hk, ev, h, obj, child, tid, t);
     }
 }
+void CALLBACK MoveSize(HWINEVENTHOOK hk, DWORD ev, HWND h, LONG obj, LONG child, DWORD tid, DWORD t) {
+    if (!h) return;
+    // Ao começar a arrastar/redimensionar outra janela, garante que o acompanhamento de posição siga o PID dela
+    DWORD pid = 0; GetWindowThreadProcessId(h, &pid);
+    if (ev == EVENT_SYSTEM_MOVESIZESTART && pid && pid != g_posicaoPid && !g_on) {
+        g_posicaoPid = pid;
+        if (g_posicao) { UnhookWinEvent(g_posicao); g_posicao = nullptr; }
+        if (!g_ganchos.empty() && !((g_posicaoFlags & WINEVENT_SKIPOWNPROCESS) && pid == GetCurrentProcessId()))
+            g_posicao = SetWinEventHook(EVENT_OBJECT_LOCATIONCHANGE, EVENT_OBJECT_LOCATIONCHANGE, nullptr, Posicao, pid, 0, g_posicaoFlags);
+    }
+    Posicao(hk, EVENT_OBJECT_LOCATIONCHANGE, h, OBJID_WINDOW, CHILDID_SELF, tid, t);
+}
 void Ganchos(bool on) {
     if (g_posicao) { UnhookWinEvent(g_posicao); g_posicao = nullptr; }
+    if (g_moveSize) { UnhookWinEvent(g_moveSize); g_moveSize = nullptr; }
     if (!on || g_ganchos.empty()) return;
     // todos dispensam as janelas do próprio Shell (o normal): o Windows já filtra e o Dock animando não chega aqui
     bool todosSemProprio = true;
     for (auto& g : g_ganchos) if (!(g.flags & WINEVENT_SKIPOWNPROCESS)) todosSemProprio = false;
     g_posicaoFlags = WINEVENT_OUTOFCONTEXT | (todosSemProprio ? WINEVENT_SKIPOWNPROCESS : 0);
-    g_posicao = SetWinEventHook(EVENT_OBJECT_LOCATIONCHANGE, EVENT_OBJECT_LOCATIONCHANGE, nullptr, Posicao, 0, 0, g_posicaoFlags);
+    g_moveSize = SetWinEventHook(EVENT_SYSTEM_MOVESIZESTART, EVENT_SYSTEM_MOVESIZEEND, nullptr, MoveSize, 0, 0, g_posicaoFlags);
+    DWORD pid = 0;
+    if (HWND fg = GetForegroundWindow()) GetWindowThreadProcessId(fg, &pid);
+    g_posicaoPid = pid;
+    if (pid && !(todosSemProprio && pid == GetCurrentProcessId()))
+        g_posicao = SetWinEventHook(EVENT_OBJECT_LOCATIONCHANGE, EVENT_OBJECT_LOCATIONCHANGE, nullptr, Posicao, pid, 0, g_posicaoFlags);
 }
 
 void Eco(bool on) {
@@ -214,7 +233,16 @@ void jogo::Reload() {
     if (was && !g_enabled && g_on) { Apply(false); g_pid = 0; }
 }
 
-void jogo::Foreground(HWND h) { Check(h); }
+void jogo::Foreground(HWND h) {
+    Check(h);
+    if (g_on || g_ganchos.empty() || !h) return;
+    DWORD pid = 0; GetWindowThreadProcessId(h, &pid);
+    if (!pid || pid == g_posicaoPid) return;
+    g_posicaoPid = pid;
+    if (g_posicao) { UnhookWinEvent(g_posicao); g_posicao = nullptr; }
+    if (!((g_posicaoFlags & WINEVENT_SKIPOWNPROCESS) && pid == GetCurrentProcessId()))
+        g_posicao = SetWinEventHook(EVENT_OBJECT_LOCATIONCHANGE, EVENT_OBJECT_LOCATIONCHANGE, nullptr, Posicao, pid, 0, g_posicaoFlags);
+}
 
 // no lugar de SetWinEventHook(EVENT_OBJECT_LOCATIONCHANGE...): o mesmo gancho, que sai durante o modo jogo
 void jogo::GanchoPosicao(WINEVENTPROC fn, DWORD flags) {

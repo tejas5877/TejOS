@@ -372,7 +372,7 @@ void CALLBACK Tick(HWND, UINT, UINT_PTR, DWORD) {
         // cooldown nas duas faixas (alta >= 180 s, crítica >= 90 s) e só compacta apps escondidos quando há pressão real de commit/RAM;
         // evitar esvaziar working sets a cada oscilação impede picos de faltas de página ao alternar janelas.
         static DWORD ultimaLimpeza = 0, ultimaCritica = 0;
-        bool critReal = p.nivel == 2 && (p.commit >= 0.88f || p.livre <= 0.04f);
+        bool critReal = p.nivel == 2 && (p.commit >= 0.90f || p.livre <= 0.04f);
         if (critReal && (!ultimaCritica || now - ultimaCritica >= 90000)) {
             ultimaCritica = ultimaLimpeza = now | 1;
             Purge(L"pressão crítica");

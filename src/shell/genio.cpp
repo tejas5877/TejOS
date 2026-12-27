@@ -311,7 +311,16 @@ bool Snap(HWND h, bool show, std::vector<uint32_t>& px, int& w, int& hh) {
             for (int y = 0; y < hh && !got; y += 7) for (int x = 0; x < w; x += 7) if (p[y * w + x] & 0xFFFFFF) { got = true; break; }
         }
         if (got) {
-            px.assign((const uint32_t*)bits, (const uint32_t*)bits + (size_t)w * hh);
+            // Faz cópia para o buffer persistente sem alocar 8 MB a cada minimizar; garante alfa opaco em 64 bits
+            const size_t nPx = (size_t)w * hh;
+            px.resize(nPx);
+            const uint32_t* srcPx = (const uint32_t*)bits;
+            size_t i = 0;
+            uint64_t* dst64 = (uint64_t*)px.data();
+            const uint64_t* src64 = (const uint64_t*)srcPx;
+            const size_t n64 = nPx / 2;
+            for (; i < n64; i++) dst64[i] = src64[i] | 0xFF000000FF000000ull;
+            if (nPx & 1) px[nPx - 1] = srcPx[nPx - 1] | 0xFF000000u;
             // opaca, com os cantos arredondados das janelas do Windows 11 (maximizada não tem)
             UINT dpi = GetDpiForWindow(h); if (!dpi) dpi = 96;
             float r = g_a.maxed ? 0.f : 8.f * dpi / 96;
@@ -328,7 +337,7 @@ bool Snap(HWND h, bool show, std::vector<uint32_t>& px, int& w, int& hh) {
                 }, (LPARAM)&b);
                 if (b.achou) r = (liquid::On() ? 16.f : 12.f) * dpi / 96;
             }
-            for (auto& c : px) c |= 0xFF000000;
+            // (alfa já veio opaco na cópia de 64 bits acima)
             if (r > 0) {
                 int R = (int)std::ceil(r);
                 for (int y = 0; y < R && y < hh; y++) for (int x = 0; x < R && x < w; x++) {
@@ -417,7 +426,7 @@ bool Start(HWND h) {
     // Com as faixas em trapézio (bordas iguais às das vizinhas) a borda é uma linha quebrada sem degraus: ~6 px de
     // janela por faixa bastam. Eram ~3 px (até 200 faixas, 700 no total): montar tudo levava ~30 ms antes de a janela
     // se mexer, e numa GTX 1660 a "pausa antes de minimizar" aparecia (Reddit, 20/11/2026)
-    const int n0 = std::clamp((int)((g_a.win.bottom - g_a.win.top) / 6), 24, 110);
+    const int n0 = std::clamp((int)((g_a.win.bottom - g_a.win.top) / 10), 24, 72);
     // Cada nível menor só aparece com a janela já estreita e baixa no funil (a escala dele na tela é ~0,55 da do anterior):
     // as faixas acompanham essa altura. Com n0/2 em todos os níveis eram centenas de faixas e curvas montadas antes
     // de a janela se mexer (uma pausa no começo de minimizar em PCs mais fracos; PR #12 apontou, 21/11/2026)
@@ -444,7 +453,7 @@ bool Start(HWND h) {
     }
     SetWindowPos(g_wnd, HWND_TOPMOST, g_ovRect.left, g_ovRect.top, g_ovRect.right - g_ovRect.left, g_ovRect.bottom - g_ovRect.top, SWP_NOACTIVATE);
     const float D = DURATION;
-    const int K = 20;  // pontos por curva (Hermite entre eles: a curva continua suave)
+    const int K = 14;  // pontos por curva (Hermite entre eles: a curva continua suave)
     int total = 0;
     for (int lvl = 0; lvl < g_levels; lvl++) {
         const int n = stripsOf(lvl);

@@ -80,12 +80,14 @@ void Collect() {
         HWND fgRoot = fgWin ? GetAncestor(fgWin, GA_ROOTOWNER) : nullptr;
         g_frenteNaLista = !items.empty() && items[0].hwnd && (items[0].hwnd == fgWin || items[0].hwnd == fgRoot);
         for (auto& it : items) {
-            apps::EnsureIcon(*it.app, 128);
             Entry e; e.id = it.app->id; e.hwnd = it.hwnd; e.mac = it.app->mac;
             e.name = it.title.empty() ? it.app->name : it.title;
             auto f = g_bmpCache.find(it.app->id);
             if (f != g_bmpCache.end()) e.bmp = f->second;
-            else if (!it.app->icon.empty()) { e.bmp = ui::Bitmap(ui::Gpu(), it.app->iw, it.app->ih, it.app->icon); g_bmpCache[it.app->id] = e.bmp; }
+            else {
+                apps::EnsureIcon(*it.app, 128);
+                if (!it.app->icon.empty()) { e.bmp = ui::Bitmap(ui::Gpu(), it.app->iw, it.app->ih, it.app->icon); g_bmpCache[it.app->id] = e.bmp; }
+            }
             g_list.push_back(std::move(e));
         }
         return;
@@ -110,11 +112,13 @@ void Collect() {
         g_frenteNaLista = !order.empty() && fg == order[0];
     }
     for (App* a : order) {
-        apps::EnsureIcon(*a, 128);
         Entry e; e.id = a->id; e.name = a->name; e.mac = a->mac;
         auto f = g_bmpCache.find(a->id);
         if (f != g_bmpCache.end()) e.bmp = f->second;
-        else if (!a->icon.empty()) { e.bmp = ui::Bitmap(ui::Gpu(), a->iw, a->ih, a->icon); g_bmpCache[a->id] = e.bmp; }
+        else {
+            apps::EnsureIcon(*a, 128);
+            if (!a->icon.empty()) { e.bmp = ui::Bitmap(ui::Gpu(), a->iw, a->ih, a->icon); g_bmpCache[a->id] = e.bmp; }
+        }
         g_list.push_back(std::move(e));
     }
 }
@@ -149,7 +153,7 @@ void PaintLeopard() {
             float cx = (tile.left + tile.right) / 2, cy = (tile.top + tile.bottom) / 2;
             auto sz = e.bmp->GetSize();
             float k = std::min(s / sz.width, s / sz.height);
-            dc->DrawBitmap(e.bmp, D2D1::RectF(cx - sz.width * k / 2, cy - sz.height * k / 2, cx + sz.width * k / 2, cy + sz.height * k / 2), 1, D2D1_INTERPOLATION_MODE_HIGH_QUALITY_CUBIC);
+            dc->DrawBitmap(e.bmp, D2D1::RectF(cx - sz.width * k / 2, cy - sz.height * k / 2, cx + sz.width * k / 2, cy + sz.height * k / 2), 1, D2D1_INTERPOLATION_MODE_LINEAR);
         }
     }
     if (g_sel >= 0 && g_sel < (int)g_list.size()) {
@@ -203,7 +207,7 @@ void Paint() {
             float cx = (tile.left + tile.right) / 2, cy = (tile.top + tile.bottom) / 2;
             auto sz = e.bmp->GetSize();
             float k = std::min(s / sz.width, s / sz.height);
-            dc->DrawBitmap(e.bmp, D2D1::RectF(cx - sz.width * k / 2, cy - sz.height * k / 2, cx + sz.width * k / 2, cy + sz.height * k / 2), 1, D2D1_INTERPOLATION_MODE_HIGH_QUALITY_CUBIC);
+            dc->DrawBitmap(e.bmp, D2D1::RectF(cx - sz.width * k / 2, cy - sz.height * k / 2, cx + sz.width * k / 2, cy + sz.height * k / 2), 1, D2D1_INTERPOLATION_MODE_LINEAR);
         }
     }
     if (g_sel >= 0 && g_sel < (int)g_list.size()) {  // nome do escolhido, embaixo do quadrado
@@ -317,7 +321,7 @@ void Show() {
     // Mostra só depois que o vidro redesenhado chegou à tela: a janela do vidro guarda o que tinha da última
     // vez, e aparecendo junto com o desenho novo ela mostrava a janela antiga por um quadro ou dois.
     g_fsPrev = jogo::Ativo() || IsFullscreenWin(g_prevFg);
-    if (g_glass && !g_fsPrev) { backdrop::AfterCommit(g_wnd, WM_SHOWNOW); SetTimer(g_wnd, T_SHOWNOW, 50, nullptr); }
+    if (g_glass && !g_fsPrev) { backdrop::AfterCommit(g_wnd, WM_SHOWNOW); SetTimer(g_wnd, T_SHOWNOW, 25, nullptr); }
     else ShowNow();
 }
 

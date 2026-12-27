@@ -37,7 +37,7 @@ for %%n in (TejOSShell TejOSFinder TejOSSettings TejOSActivityMonitor TejOSTermi
   rc /nologo /fo %RES%\%%n.res %RES%\%%n.rc >nul || exit /b 1
 )
 
-set CFLAGS=/nologo /EHsc /O2 /W3 /std:c++20 /utf-8 /DUNICODE /D_UNICODE /Fo:bin\obj\
+set CFLAGS=/nologo /MP /EHsc /O2 /W3 /std:c++20 /utf-8 /DUNICODE /D_UNICODE /Fo:bin\obj\
 set LIBS=user32.lib gdi32.lib ole32.lib oleaut32.lib shell32.lib shlwapi.lib d2d1.lib dwrite.lib dwmapi.lib shcore.lib uuid.lib advapi32.lib
 set LFLAGS=/link /SUBSYSTEM:WINDOWS /MANIFEST:EMBED %LIBS%
 
@@ -57,7 +57,7 @@ if /i "%1"=="janelas" (
   call :titulos || exit /b 1
   call "%VSDIR%\VC\Auxiliary\Build\vcvarsall.bat" x86 >nul || exit /b 1
   if not exist bin\obj32 mkdir bin\obj32
-  cl /nologo /EHsc /O2 /W3 /std:c++20 /utf-8 /DUNICODE /D_UNICODE /Fo:bin\obj32\ /LD src\janelas\macjanela.cpp src\janelas\controles.cpp %RES%\TejOSWindow32.res /Fe:bin\TejOSWindow32.dll /link /IMPLIB:bin\obj32\TejOSWindow32.lib %LIBS% || exit /b 1
+  cl /nologo /MP /EHsc /O2 /W3 /std:c++20 /utf-8 /DUNICODE /D_UNICODE /Fo:bin\obj32\ /LD src\janelas\macjanela.cpp src\janelas\controles.cpp %RES%\TejOSWindow32.res /Fe:bin\TejOSWindow32.dll /link /IMPLIB:bin\obj32\TejOSWindow32.lib %LIBS% || exit /b 1
   cl /nologo /O2 /W3 /GS- /utf-8 /DUNICODE /D_UNICODE /Brepro /Fo:bin\obj32\gancho.obj /LD src\janelas\gancho.cpp %RES%\TejOSGancho32.res /Fe:bin\TejOSGancho32.dll /link /Brepro /NODEFAULTLIB /ENTRY:DllMain /IMPLIB:bin\obj32\TejOSGancho32.lib kernel32.lib user32.lib || exit /b 1
   exit /b 0
 )
@@ -157,7 +157,7 @@ if /i "%1"=="apps" exit /b 0
 :shell
 rem /PDBALTPATH: o exe guarda so o nome do PDB (o caminho completo tem o nome da conta do Windows)
 rem /Zi + /DEBUG: simbolos em bin\obj\TejOSShell.pdb (perfil de CPU e falhas); /OPT:REF,ICF mantem o exe enxuto
-cl %CFLAGS% /Zi /Fd:bin\obj\shell.pdb src\shell\*.cpp bin\obj\context_menu.obj %RES%\TejOSShell.res /Fe:bin\TejOSShell.exe %LFLAGS% version.lib wlanapi.lib powrprof.lib propsys.lib windowscodecs.lib d3d11.lib dxgi.lib dcomp.lib dxguid.lib /DEBUG /OPT:REF /OPT:ICF /PDB:bin\obj\TejOSShell.pdb /PDBALTPATH:%%_PDB%% || exit /b 1
+cl %CFLAGS% /FS /Zi /Fd:bin\obj\shell.pdb src\shell\*.cpp bin\obj\context_menu.obj %RES%\TejOSShell.res /Fe:bin\TejOSShell.exe %LFLAGS% version.lib wlanapi.lib powrprof.lib propsys.lib windowscodecs.lib d3d11.lib dxgi.lib dcomp.lib dxguid.lib /DEBUG /OPT:REF /OPT:ICF /PDB:bin\obj\TejOSShell.pdb /PDBALTPATH:%%_PDB%% || exit /b 1
 call :setup || exit /b 1
 exit /b 0
 
