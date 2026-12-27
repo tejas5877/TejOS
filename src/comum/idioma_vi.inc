@@ -2054,3 +2054,7 @@
 { L"Aplica um filtro monocromático aos ícones originais na barra de menus. O estilo Minimal usa ícones macOS integrados apenas para aplicativos compatíveis.", L"Áp dụng bộ lọc đơn sắc cho biểu tượng ứng dụng gốc trên thanh menu. Kiểu Tối giản chỉ dùng biểu tượng kiểu macOS tích hợp cho các ứng dụng được hỗ trợ." },
 { L"Armazenamento na Nuvem", L"Lưu trữ đám mây" },
 { L"Locais Remotos", L"Vị trí từ xa" },
+{ L"Buscando \u201C", L"Đang tìm \u201C" },
+{ L" \u2014 buscando\u2026", L" \u2014 đang tìm\u2026" },
+{ L"Abrir \u201cDownloads\u201d", L"Mở \u201cTải về\u201d" },
+{ L"Você pode abrir esta janela pressionando Ctrl\u00A0+\u00A0Alt\u00A0+\u00A0Esc.", L"Bạn có thể mở cửa sổ này bằng cách nhấn Ctrl\u00A0+\u00A0Alt\u00A0+\u00A0Esc." },
