@@ -37,7 +37,7 @@ for %%n in (TejOSShell TejOSFinder TejOSSettings TejOSActivityMonitor TejOSTermi
   rc /nologo /fo %RES%\%%n.res %RES%\%%n.rc >nul || exit /b 1
 )
 
-set CFLAGS=/nologo /MP /EHsc /O2 /W3 /std:c++20 /utf-8 /DUNICODE /D_UNICODE /Fo:bin\obj\
+set CFLAGS=/nologo /EHsc /O2 /W3 /std:c++20 /utf-8 /DUNICODE /D_UNICODE /Fo:bin\obj\
 set LIBS=user32.lib gdi32.lib ole32.lib oleaut32.lib shell32.lib shlwapi.lib d2d1.lib dwrite.lib dwmapi.lib shcore.lib uuid.lib advapi32.lib
 set LFLAGS=/link /SUBSYSTEM:WINDOWS /MANIFEST:EMBED %LIBS%
 
@@ -49,7 +49,7 @@ if /i "%1"=="dialogo" (
 
 if /i "%1"=="janelas" (
   rem barra de titulo do Mac nas janelas dos outros programas: DLL de 64 bits e de 32 (esta roda no rundll32 de 32 bits do Windows)
-  cl %CFLAGS% /LD src\janelas\macjanela.cpp src\janelas\controles.cpp %RES%\TejOSWindow.res /Fe:bin\TejOSWindow.dll /link /IMPLIB:bin\obj\TejOSWindow.lib %LIBS% || exit /b 1
+  cl %CFLAGS% /MP /LD src\janelas\macjanela.cpp src\janelas\controles.cpp %RES%\TejOSWindow.res /Fe:bin\TejOSWindow.dll /link /IMPLIB:bin\obj\TejOSWindow.lib %LIBS% || exit /b 1
   rem a carregadora fixa do gancho (src\janelas\gancho.cpp): determinística (/Brepro) para o mesmo código dar o mesmo arquivo.
   rem Sem a CRT (/GS- /NODEFAULTLIB, entrada na DllMain) e com a informação de versão: com a CRT estática inteira e sem
   rem versão, antivírus (Kaspersky, CrowdStrike) a marcavam como cavalo de Troia (falso positivo).
@@ -93,17 +93,20 @@ if /i not "%1"=="finder" (
 )
 if /i not "%1"=="menu" (
   if exist src\finder\main.cpp (
-    cl %CFLAGS% src\finder\*.cpp bin\obj\context_menu.obj %RES%\TejOSFinder.res /Fe:bin\TejOSFinder.exe %LFLAGS% d3d11.lib dxgi.lib dcomp.lib windowscodecs.lib || exit /b 1
+    set "FINDER_SRCS="
+    for %%f in (src\finder\*.cpp) do if /i not "%%~nxf"=="search.cpp" call set "FINDER_SRCS=%%FINDER_SRCS%% %%f"
+    cl %CFLAGS% /c src\finder\search.cpp || exit /b 1
+    cl %CFLAGS% /MP %FINDER_SRCS% bin\obj\search.obj bin\obj\context_menu.obj %RES%\TejOSFinder.res /Fe:bin\TejOSFinder.exe %LFLAGS% d3d11.lib dxgi.lib dcomp.lib windowscodecs.lib || exit /b 1
   )
 )
 if /i not "%1"=="" exit /b 0
 
 :ajustes
-cl %CFLAGS% src\ajustes\*.cpp src\finder\gfx.cpp src\finder\shadow.cpp src\finder\textfield.cpp src\finder\tahoe.cpp bin\obj\context_menu.obj %RES%\TejOSSettings.res /Fe:bin\TejOSSettings.exe %LFLAGS% d3d11.lib dxgi.lib dcomp.lib windowscodecs.lib || exit /b 1
+cl %CFLAGS% /MP src\ajustes\*.cpp src\finder\gfx.cpp src\finder\shadow.cpp src\finder\textfield.cpp src\finder\tahoe.cpp bin\obj\context_menu.obj %RES%\TejOSSettings.res /Fe:bin\TejOSSettings.exe %LFLAGS% d3d11.lib dxgi.lib dcomp.lib windowscodecs.lib || exit /b 1
 if /i "%1"=="ajustes" exit /b 0
 
 :monitor
-cl %CFLAGS% src\monitor\main.cpp src\finder\gfx.cpp src\finder\shadow.cpp src\finder\tahoe.cpp bin\obj\context_menu.obj %RES%\TejOSActivityMonitor.res /Fe:bin\TejOSActivityMonitor.exe %LFLAGS% windowscodecs.lib d3d11.lib dxgi.lib dcomp.lib || exit /b 1
+cl %CFLAGS% /MP src\monitor\main.cpp src\finder\gfx.cpp src\finder\shadow.cpp src\finder\tahoe.cpp bin\obj\context_menu.obj %RES%\TejOSActivityMonitor.res /Fe:bin\TejOSActivityMonitor.exe %LFLAGS% windowscodecs.lib d3d11.lib dxgi.lib dcomp.lib || exit /b 1
 if /i "%1"=="monitor" exit /b 0
 
 :terminal
@@ -117,7 +120,7 @@ if /i "%1"=="calculadora" exit /b 0
 :notas
 rem objetos numa pasta propria (gfx/shadow/textfield do Finder e main.obj nao colidem com outros alvos)
 if not exist bin\obj\notas mkdir bin\obj\notas
-cl %CFLAGS% /Fo:bin\obj\notas\ src\notas\*.cpp src\finder\gfx.cpp src\finder\shadow.cpp src\finder\textfield.cpp bin\obj\context_menu.obj %RES%\TejOSNotes.res /Fe:bin\TejOSNotes.exe %LFLAGS% d3d11.lib dxgi.lib dcomp.lib windowscodecs.lib imm32.lib || exit /b 1
+cl %CFLAGS% /MP /Fo:bin\obj\notas\ src\notas\*.cpp src\finder\gfx.cpp src\finder\shadow.cpp src\finder\textfield.cpp bin\obj\context_menu.obj %RES%\TejOSNotes.res /Fe:bin\TejOSNotes.exe %LFLAGS% d3d11.lib dxgi.lib dcomp.lib windowscodecs.lib imm32.lib || exit /b 1
 if /i "%1"=="notas" exit /b 0
 
 :captura
@@ -157,7 +160,10 @@ if /i "%1"=="apps" exit /b 0
 :shell
 rem /PDBALTPATH: o exe guarda so o nome do PDB (o caminho completo tem o nome da conta do Windows)
 rem /Zi + /DEBUG: simbolos em bin\obj\TejOSShell.pdb (perfil de CPU e falhas); /OPT:REF,ICF mantem o exe enxuto
-cl %CFLAGS% /FS /Zi /Fd:bin\obj\shell.pdb src\shell\*.cpp bin\obj\context_menu.obj %RES%\TejOSShell.res /Fe:bin\TejOSShell.exe %LFLAGS% version.lib wlanapi.lib powrprof.lib propsys.lib windowscodecs.lib d3d11.lib dxgi.lib dcomp.lib dxguid.lib /DEBUG /OPT:REF /OPT:ICF /PDB:bin\obj\TejOSShell.pdb /PDBALTPATH:%%_PDB%% || exit /b 1
+set "SHELL_SRCS="
+for %%f in (src\shell\*.cpp) do if /i not "%%~nxf"=="spotlight.cpp" call set "SHELL_SRCS=%%SHELL_SRCS%% %%f"
+cl %CFLAGS% /c /Zi /Fd:bin\obj\shell.pdb src\shell\spotlight.cpp || exit /b 1
+cl %CFLAGS% /MP /FS /Zi /Fd:bin\obj\shell.pdb %SHELL_SRCS% bin\obj\spotlight.obj bin\obj\context_menu.obj %RES%\TejOSShell.res /Fe:bin\TejOSShell.exe %LFLAGS% version.lib wlanapi.lib powrprof.lib propsys.lib windowscodecs.lib d3d11.lib dxgi.lib dcomp.lib dxguid.lib /DEBUG /OPT:REF /OPT:ICF /PDB:bin\obj\TejOSShell.pdb /PDBALTPATH:%%_PDB%% || exit /b 1
 call :setup || exit /b 1
 exit /b 0
 
