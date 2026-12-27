@@ -141,30 +141,30 @@ void CALLBACK Posicao(HWINEVENTHOOK hk, DWORD ev, HWND h, LONG obj, LONG child, 
 }
 void CALLBACK MoveSize(HWINEVENTHOOK hk, DWORD ev, HWND h, LONG obj, LONG child, DWORD tid, DWORD t) {
     if (!h) return;
-    // Ao começar a arrastar/redimensionar outra janela, garante que o acompanhamento de posição siga o PID dela
     DWORD pid = 0; GetWindowThreadProcessId(h, &pid);
-    if (ev == EVENT_SYSTEM_MOVESIZESTART && pid && pid != g_posicaoPid && !g_on) {
-        g_posicaoPid = pid;
+    if (ev == EVENT_SYSTEM_MOVESIZESTART && pid && !g_on) {
         if (g_posicao) { UnhookWinEvent(g_posicao); g_posicao = nullptr; }
+        g_posicaoPid = pid;
         if (!g_ganchos.empty() && !((g_posicaoFlags & WINEVENT_SKIPOWNPROCESS) && pid == GetCurrentProcessId()))
             g_posicao = SetWinEventHook(EVENT_OBJECT_LOCATIONCHANGE, EVENT_OBJECT_LOCATIONCHANGE, nullptr, Posicao, pid, 0, g_posicaoFlags);
+    } else if (ev == EVENT_SYSTEM_MOVESIZEEND) {
+        if (g_posicao) { UnhookWinEvent(g_posicao); g_posicao = nullptr; }
+        g_posicaoPid = 0;
     }
     Posicao(hk, EVENT_OBJECT_LOCATIONCHANGE, h, OBJID_WINDOW, CHILDID_SELF, tid, t);
 }
 void Ganchos(bool on) {
     if (g_posicao) { UnhookWinEvent(g_posicao); g_posicao = nullptr; }
     if (g_moveSize) { UnhookWinEvent(g_moveSize); g_moveSize = nullptr; }
+    g_posicaoPid = 0;
     if (!on || g_ganchos.empty()) return;
     // todos dispensam as janelas do próprio Shell (o normal): o Windows já filtra e o Dock animando não chega aqui
     bool todosSemProprio = true;
     for (auto& g : g_ganchos) if (!(g.flags & WINEVENT_SKIPOWNPROCESS)) todosSemProprio = false;
     g_posicaoFlags = WINEVENT_OUTOFCONTEXT | (todosSemProprio ? WINEVENT_SKIPOWNPROCESS : 0);
+    // Só escuta arraste/redimensionamento globalmente (custo zero parado). O EVENT_OBJECT_LOCATIONCHANGE
+    // é preso apenas durante o arraste (MOVESIZESTART -> MOVESIZEEND), zerando o ruído de filhos de Chrome/Brave/Electron.
     g_moveSize = SetWinEventHook(EVENT_SYSTEM_MOVESIZESTART, EVENT_SYSTEM_MOVESIZEEND, nullptr, MoveSize, 0, 0, g_posicaoFlags);
-    DWORD pid = 0;
-    if (HWND fg = GetForegroundWindow()) GetWindowThreadProcessId(fg, &pid);
-    g_posicaoPid = pid;
-    if (pid && !(todosSemProprio && pid == GetCurrentProcessId()))
-        g_posicao = SetWinEventHook(EVENT_OBJECT_LOCATIONCHANGE, EVENT_OBJECT_LOCATIONCHANGE, nullptr, Posicao, pid, 0, g_posicaoFlags);
 }
 
 void Eco(bool on) {
@@ -236,12 +236,9 @@ void jogo::Reload() {
 void jogo::Foreground(HWND h) {
     Check(h);
     if (g_on || g_ganchos.empty() || !h) return;
-    DWORD pid = 0; GetWindowThreadProcessId(h, &pid);
-    if (!pid || pid == g_posicaoPid) return;
-    g_posicaoPid = pid;
-    if (g_posicao) { UnhookWinEvent(g_posicao); g_posicao = nullptr; }
-    if (!((g_posicaoFlags & WINEVENT_SKIPOWNPROCESS) && pid == GetCurrentProcessId()))
-        g_posicao = SetWinEventHook(EVENT_OBJECT_LOCATIONCHANGE, EVENT_OBJECT_LOCATIONCHANGE, nullptr, Posicao, pid, 0, g_posicaoFlags);
+    // Atualiza vidro/sombra/limites uma única vez ao trocar de janela, sem deixar o gancho de posição ligado parado.
+    DWORD tid = GetWindowThreadProcessId(h, nullptr);
+    Posicao(nullptr, EVENT_OBJECT_LOCATIONCHANGE, h, OBJID_WINDOW, CHILDID_SELF, tid, GetTickCount());
 }
 
 // no lugar de SetWinEventHook(EVENT_OBJECT_LOCATIONCHANGE...): o mesmo gancho, que sai durante o modo jogo

@@ -2649,7 +2649,7 @@ LRESULT CALLBACK BarProc(HWND h, UINT m, WPARAM w, LPARAM l) {
     case WM_DESTROY: DropVidro(h); break;
     case WM_BARSTATUS: PegaStatus(); menubar::Update(); return 0;
     case WM_SETTINGCHANGE:  // Windows trocou entre claro e escuro
-        if (l && !lstrcmpiW((LPCWSTR)l, L"ImmersiveColorSet")) { menubar::ApplyTheme(); dock::ApplyTheme(); }
+        if (l && !lstrcmpiW((LPCWSTR)l, L"ImmersiveColorSet")) { menubar::ApplyTheme(); dock::ApplyTheme(); backdrop::Reload(); }
         break;
     case WM_DPICHANGED: case WM_DISPLAYCHANGE:
         // todas as barras recebem o aviso: só a principal refaz (depois, fora deste WndProc)
