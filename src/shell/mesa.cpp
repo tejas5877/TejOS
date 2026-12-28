@@ -2541,14 +2541,54 @@ bool mesa::Watchdog(const wchar_t* cmdLine) {
             double lived = GetProcessTimes(proc, &c, &e, &k, &u)
                 ? ((((ULONGLONG)e.dwHighDateTime << 32) | e.dwLowDateTime) - (((ULONGLONG)c.dwHighDateTime << 32) | c.dwLowDateTime)) / 1e7 : 0;
             Sleep(1500);
-            if (!GetSystemMetrics(SM_SHUTTINGDOWN) && !GetShellWindow()) {
-                if (WinlogonIsOurs() && lived > 30) {
+            if (!GetSystemMetrics(SM_SHUTTINGDOWN)) {
+                if (!GetShellWindow() && WinlogonIsOurs() && lived > 30) {
                     // o Shell é o shell do Windows e caiu depois de rodar um tempo: abre ele de novo
                     wchar_t exe[MAX_PATH]; GetModuleFileNameW(nullptr, exe, MAX_PATH);
                     std::wstring dir = Parent(exe), cmd = std::wstring(L"\"") + exe + L"\"";
                     STARTUPINFOW si{ sizeof(si) }; PROCESS_INFORMATION pi{};
                     if (CreateProcessW(nullptr, cmd.data(), nullptr, nullptr, FALSE, 0, nullptr, dir.c_str(), &si, &pi)) { CloseHandle(pi.hThread); CloseHandle(pi.hProcess); }
-                } else StartExplorer(L"vigia: o Shell caiu");  // caiu logo ao abrir (ou não é o shell): o Explorador volta
+                } else if (codigo >= 0xC0000000 && lived > 30) {
+                    // falha grave (ex.: 0xC0000374 heap corrompida, 0xC0000005) com Explorador ativo:
+                    // reinicia sozinho com trava anti-loop (no máximo 3 reinícios em 10 min)
+                    FILETIME nowFt{}; GetSystemTimeAsFileTime(&nowFt);
+                    ULONGLONG agora = ((((ULONGLONG)nowFt.dwHighDateTime << 32) | nowFt.dwLowDateTime) / 10000000ULL);
+                    PWSTR app = nullptr;
+                    std::wstring stPath;
+                    if (SUCCEEDED(SHGetKnownFolderPath(FOLDERID_RoamingAppData, 0, nullptr, &app))) {
+                        stPath = std::wstring(app) + L"\\Shell\\watchdog-restarts.txt";
+                        CoTaskMemFree(app);
+                    }
+                    std::vector<ULONGLONG> hits;
+                    if (!stPath.empty()) {
+                        FILE* rf = _wfsopen(stPath.c_str(), L"r", _SH_DENYNO);
+                        if (rf) {
+                            unsigned long long ts = 0;
+                            while (fscanf_s(rf, "%llu", &ts) == 1)
+                                if (agora >= ts && agora - ts < 600) hits.push_back((ULONGLONG)ts);
+                            fclose(rf);
+                        }
+                    }
+                    if (hits.size() < 3) {
+                        hits.push_back(agora);
+                        if (!stPath.empty()) {
+                            FILE* wf = _wfsopen(stPath.c_str(), L"w", _SH_DENYNO);
+                            if (wf) { for (auto ts : hits) fprintf(wf, "%llu\n", (unsigned long long)ts); fclose(wf); }
+                        }
+                        wchar_t exe[MAX_PATH]; GetModuleFileNameW(nullptr, exe, MAX_PATH);
+                        std::wstring dir = Parent(exe), cmd = std::wstring(L"\"") + exe + L"\"";
+                        STARTUPINFOW si{ sizeof(si) }; PROCESS_INFORMATION pi{};
+                        if (CreateProcessW(nullptr, cmd.data(), nullptr, nullptr, FALSE, 0, nullptr, dir.c_str(), &si, &pi)) {
+                            CloseHandle(pi.hThread); CloseHandle(pi.hProcess);
+                            wchar_t msg[128]; swprintf_s(msg, L"Shell reiniciado após falha 0x%08lX (tentativa %zu/3 em 10 min)", codigo, hits.size());
+                            vlog(msg);
+                        } else vlog(L"não consegui reiniciar o Shell após falha");
+                    } else {
+                        vlog(L"limite de reinícios automáticos atingido (3 em 10 min); mantendo desligado");
+                    }
+                } else if (!GetShellWindow()) {
+                    StartExplorer(L"vigia: o Shell caiu");  // caiu logo ao abrir (ou não é o shell): o Explorador volta
+                }
             }
         }
     }

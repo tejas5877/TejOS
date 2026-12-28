@@ -104,7 +104,7 @@ double Number(const std::string& s, const char* key) {
     if (p == std::string::npos) return NAN;
     p += strlen(key) + 3;
     while (p < s.size() && s[p] == ' ') p++;
-    if (s.compare(p, 4, "null") == 0) return NAN;
+    if (p >= s.size() || s.compare(p, 4, "null") == 0) return NAN;
     return strtod(s.c_str() + p, nullptr);
 }
 std::vector<double> Array(const std::string& s, const char* key) {
