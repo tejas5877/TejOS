@@ -2294,6 +2294,30 @@ void EnsureLiveEngine(bool want) {
             return;
         }
         if (LiveEngineRunning()) return;
+        // SequoiaMesa (1920x1080 sem borda) faz o Windows reportar ExclusiveFullscreen e pausar o frame-rust no quadro 0.
+        // Garante pause_on_fullscreen=false e pause_on_maximized=false no settings.json (UTF-8 sem BOM) antes de iniciar.
+        {
+            std::wstring cfg = Known(FOLDERID_RoamingAppData) + L"\\frame-rust\\settings.json";
+            FILE* rf = _wfsopen(cfg.c_str(), L"rb", _SH_DENYNO);
+            if (rf) {
+                std::string s; char b[4096]; size_t n;
+                while ((n = fread(b, 1, sizeof(b), rf)) > 0) s.append(b, n);
+                fclose(rf);
+                bool changed = false;
+                auto flipFalse = [&](const char* k) {
+                    std::string pat = std::string("\"") + k + "\": true";
+                    std::string rep = std::string("\"") + k + "\": false";
+                    size_t p = s.find(pat);
+                    if (p != std::string::npos) { s.replace(p, pat.size(), rep); changed = true; }
+                };
+                flipFalse("pause_on_fullscreen");
+                flipFalse("pause_on_maximized");
+                if (changed) {
+                    FILE* wf = _wfsopen(cfg.c_str(), L"wb", _SH_DENYNO);
+                    if (wf) { fwrite(s.data(), 1, s.size(), wf); fclose(wf); Log(L"mesa: ajustado settings.json do frame-rust para não congelar no quadro 0"); }
+                }
+            }
+        }
         std::wstring dir = exe.substr(0, exe.find_last_of(L"\\/"));
         std::wstring cmd = L"\"" + exe + L"\" --minimized";
         STARTUPINFOW si{ sizeof(si) }; PROCESS_INFORMATION pi{};
