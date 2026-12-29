@@ -470,6 +470,62 @@ static void UpdCheck() {
     }).detach();
 }
 
+struct FrameUpd { int state = 0; std::wstring atual, novo, data, erro; bool precisa = false; };
+static FrameUpd g_frameUpd;
+static std::mutex g_frameUpdMu;
+static std::wstring FrameUpdScript() {
+    std::wstring root = BinDir(); root = root.substr(0, root.find_last_of(L'\\'));
+    return root + L"\\tools\\atualizar-componentes.ps1";
+}
+static void FrameUpdCheck() {
+    { std::lock_guard<std::mutex> lk(g_frameUpdMu); if (g_frameUpd.state == 1) return; g_frameUpd.state = 1; }
+    std::thread([] {
+        FrameUpd u; u.state = 2;
+        std::wstring script = FrameUpdScript();
+        if (GetFileAttributesW(script.c_str()) == INVALID_FILE_ATTRIBUTES) {
+            u.erro = Tr(L"atualizador não encontrado");
+            { std::lock_guard<std::mutex> lk(g_frameUpdMu); g_frameUpd = u; }
+            aj::Rebuild();
+            return;
+        }
+        std::wstring root = BinDir(); root = root.substr(0, root.find_last_of(L'\\'));
+        wchar_t tmp[MAX_PATH], f[MAX_PATH]; GetTempPathW(MAX_PATH, tmp); GetTempFileNameW(tmp, L"fup", 0, f);
+        std::wstring cmd = L"powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"" + script + L"\" -Verificar -Saida \"" + f + L"\" -Root \"" + root + L"\"";
+        STARTUPINFOW si{ sizeof(si) }; PROCESS_INFORMATION pi{};
+        if (CreateProcessW(nullptr, cmd.data(), nullptr, nullptr, FALSE, CREATE_NO_WINDOW, nullptr, nullptr, &si, &pi)) {
+            if (WaitForSingleObject(pi.hProcess, 45000) == WAIT_TIMEOUT) TerminateProcess(pi.hProcess, 1);
+            CloseHandle(pi.hThread); CloseHandle(pi.hProcess);
+        }
+        FILE* fp = nullptr;
+        if (!_wfopen_s(&fp, f, L"r, ccs=UTF-8") && fp) {
+            wchar_t line[1024];
+            while (fgetws(line, 1024, fp)) {
+                std::wstring l = line;
+                while (!l.empty() && (l.back() == L'\n' || l.back() == L'\r')) l.pop_back();
+                if (!l.empty() && l[0] == 0xFEFF) l.erase(0, 1);
+                if (l.rfind(L"frame_atual=", 0) == 0) u.atual = l.substr(12);
+                else if (l.rfind(L"frame_novo=", 0) == 0) u.novo = l.substr(11);
+                else if (l.rfind(L"frame_data=", 0) == 0) u.data = l.substr(11);
+                else if (l.rfind(L"frame_erro=", 0) == 0) u.erro = l.substr(11);
+                else if (l.rfind(L"frame_precisa=", 0) == 0) u.precisa = l.substr(14) == L"1";
+            }
+            fclose(fp);
+        } else u.erro = Tr(L"não deu para conferir agora");
+        DeleteFileW(f);
+        if (u.novo.empty() && u.erro.empty()) u.erro = Tr(L"não deu para conferir agora");
+        { std::lock_guard<std::mutex> lk(g_frameUpdMu); g_frameUpd = u; }
+        aj::Rebuild();
+    }).detach();
+}
+static void RunFrameUpd(bool allComponents) {
+    std::wstring root = BinDir(); root = root.substr(0, root.find_last_of(L'\\'));
+    std::wstring cmd = L"powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"" + FrameUpdScript() + L"\" -Root \"" + root + L"\"" + (allComponents ? L" -Tudo" : L"");
+    STARTUPINFOW si{ sizeof(si) }; PROCESS_INFORMATION pi{};
+    if (CreateProcessW(nullptr, cmd.data(), nullptr, nullptr, FALSE, CREATE_NEW_CONSOLE, nullptr, nullptr, &si, &pi)) {
+        CloseHandle(pi.hThread); CloseHandle(pi.hProcess);
+    }
+}
+
 Page Atualizacao() {
     const sys::Info& i = sys::About();
     Page p;
@@ -508,6 +564,26 @@ Page Atualizacao() {
         for (size_t k = 0; k < u.faltam.size() && k < 15; k++) ch.push_back(Note(L"• " + u.faltam[k]));
         if (u.faltam.size() > 15) ch.push_back(Note(L"… +" + std::to_wstring(u.faltam.size() - 15)));
         p.groups.push_back(G(ch, L"O que falta"));
+    }
+    // Motor de papel de parede ao vivo (frame-rust) + botão unificado para atualizar tudo
+    {
+        FrameUpd fu;
+        { std::lock_guard<std::mutex> lk(g_frameUpdMu); fu = g_frameUpd; }
+        if (fu.state == 0) { FrameUpdCheck(); fu.state = 1; }
+        std::vector<Row> fr;
+        fr.push_back(Value(L"Versão instalada", fu.atual.empty() ? (fu.state == 2 ? Tr(L"não instalado") : Tr(L"Procurando…")) : fu.atual));
+        fr.push_back(Value(L"Versão mais nova", fu.state == 1 ? Tr(L"Procurando…") : !fu.erro.empty() ? fu.erro : fu.novo + (fu.data.empty() ? L"" : L" (" + fu.data + L")")));
+        if (fu.state == 2 && fu.precisa) {
+            fr.push_back(Button(Tr(L"Há uma versão nova do motor ao vivo (frame-rust)."), L"Atualizar Motor Agora", [] { RunFrameUpd(false); }));
+        } else if (fu.state == 2 && fu.erro.empty()) {
+            fr.push_back(Note(Tr(L"O motor frame-rust está atualizado.")));
+        }
+        fr.push_back(Button(L"Confere a versão mais nova do frame-rust no GitHub.", L"Procurar Atualização", [] { { std::lock_guard<std::mutex> lk(g_frameUpdMu); g_frameUpd.state = 0; } aj::Rebuild(); }));
+        fr.push_back(Toggle(L"Atualizar motor ao vivo automaticamente", [] { return Setting(L"papel_vivo_autoupdate", L"1") != L"0"; },
+                            [](bool v) { SetSetting(L"papel_vivo_autoupdate", v ? L"1" : L"0"); },
+                            L"Baixa, confere o SHA-256, faz backup e atualiza o frame-rust sozinho quando sai versão nova. Desligue para atualizar apenas quando quiser."));
+        fr.push_back(Button(L"Atualiza o TejOS e todos os componentes integrados quando houver nova versão.", L"Atualizar Tudo Agora", [] { RunFrameUpd(true); }));
+        p.groups.push_back(G(fr, L"Motor de Papel de Parede ao Vivo (frame-rust)"));
     }
     p.groups.push_back(G({ Button(L"O Windows Update cuida das atualizações deste computador.", L"Abrir o Windows Update…", [] { OpenUri(L"ms-settings:windowsupdate"); }) }, L"Windows"));
     p.groups.push_back(G({ Value(L"Instalado", i.windows + L" (" + i.build + L")"), Link(L"Atualizações Automáticas", [] { OpenUri(L"ms-settings:windowsupdate-options"); }) }));
@@ -2296,6 +2372,13 @@ Page Fundo() {
             installed ? L"Usa o motor frame-rust integrado ao TejOS (cenas do Wallpaper Engine, Live2D, vídeos e web), sem precisar do Lively Wallpaper."
                       : L"Coloque frame-rust.exe em %LOCALAPPDATA%\\Programs\\TejOS\\live\\ para usar papéis de parede animados integrados."));
         if (installed) {
+            liveRows.push_back(Toggle(L"Atualizar motor ao vivo automaticamente",
+                [] { return Setting(L"papel_vivo_autoupdate", L"1") != L"0"; },
+                [](bool on) { SetSetting(L"papel_vivo_autoupdate", on ? L"1" : L"0"); },
+                L"Mantém o frame-rust atualizado sozinho com verificação SHA-256 e rollback automático. Desligue para atualizar manualmente."));
+            liveRows.push_back(Button(L"Atualização manual do motor", L"Atualizar motor…",
+                [] { RunFrameUpd(false); },
+                L"Verifica e instala a versão mais recente do frame-rust mantendo seus papéis de parede e ajustes."));
             liveRows.push_back(Button(L"Biblioteca de papéis ao vivo", L"Abrir biblioteca…",
                 [liveExe] {
                     std::wstring p = liveExe();

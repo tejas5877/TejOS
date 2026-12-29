@@ -76,6 +76,70 @@ void Checar() {
     PostMessageW(g_to, g_msg, 0, 0);
 }
 
+// Verifica e (opcionalmente) atualiza automaticamente o motor de papel de parede ao vivo (frame-rust).
+// Respeita o ajuste papel_vivo_autoupdate (padrão 1 = ligado; 0 = só notifica quando houver versão nova).
+void ChecarComponentes() {
+    bool autoUpd = shell::Setting(L"papel_vivo_autoupdate", L"1") != L"0";
+    bool notify  = shell::Setting(L"avisar_atualizacao", L"1") != L"0";
+    if (!autoUpd && !notify) return;
+    std::wstring script = Root() + L"\\tools\\atualizar-componentes.ps1";
+    std::wstring liveExe = Root() + L"\\live\\frame-rust.exe";
+    if (GetFileAttributesW(script.c_str()) == INVALID_FILE_ATTRIBUTES) return;
+    if (GetFileAttributesW(liveExe.c_str()) == INVALID_FILE_ATTRIBUTES) return;
+    wchar_t tmp[MAX_PATH], f[MAX_PATH];
+    GetTempPathW(MAX_PATH, tmp);
+    if (!GetTempFileNameW(tmp, L"tfu", 0, f)) return;
+    std::wstring cmd = L"powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"" + script + L"\" -Verificar -Saida \"" + f + L"\" -Root \"" + Root() + L"\"";
+    STARTUPINFOW si{ sizeof(si) }; PROCESS_INFORMATION pi{};
+    if (!CreateProcessW(nullptr, cmd.data(), nullptr, nullptr, FALSE, CREATE_NO_WINDOW | BELOW_NORMAL_PRIORITY_CLASS, nullptr, nullptr, &si, &pi)) { DeleteFileW(f); return; }
+    if (WaitForSingleObject(pi.hProcess, 60000) == WAIT_TIMEOUT) {
+        TerminateProcess(pi.hProcess, 1);
+        Log(L"atualização (frame-rust): a conferência passou de 60 s e foi encerrada");
+    }
+    CloseHandle(pi.hThread); CloseHandle(pi.hProcess);
+    std::wstring atual, novo, erro;
+    bool precisa = false;
+    FILE* fp = nullptr;
+    if (!_wfopen_s(&fp, f, L"r, ccs=UTF-8") && fp) {
+        wchar_t line[1024];
+        while (fgetws(line, 1024, fp)) {
+            std::wstring l = line;
+            while (!l.empty() && (l.back() == L'\n' || l.back() == L'\r')) l.pop_back();
+            if (!l.empty() && l[0] == 0xFEFF) l.erase(0, 1);
+            if (l.rfind(L"frame_atual=", 0) == 0) atual = l.substr(12);
+            else if (l.rfind(L"frame_novo=", 0) == 0) novo = l.substr(11);
+            else if (l.rfind(L"frame_erro=", 0) == 0) erro = l.substr(11);
+            else if (l.rfind(L"frame_precisa=", 0) == 0) precisa = l.substr(14) == L"1";
+        }
+        fclose(fp);
+    }
+    DeleteFileW(f);
+    if (!erro.empty() || !precisa || novo.empty()) {
+        if (!erro.empty()) Log(L"atualização (frame-rust): não deu para conferir (%ls)", erro.c_str());
+        return;
+    }
+    if (shell::Setting(L"frame_atualizacao_avisada", L"") == novo) return;
+    shell::SetSetting(L"frame_atualizacao_avisada", novo);
+    if (autoUpd) {
+        Log(L"atualização automática (frame-rust): instalando %ls (instalada %ls)", novo.c_str(), atual.c_str());
+        atualizacao::Avisar(Tr(L"Atualização do motor ao vivo"),
+                            L"frame-rust " + novo + L" " + Tr(L"está sendo instalado automaticamente em segundo plano."));
+        std::wstring runCmd = L"powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"" + script + L"\" -Silencioso -Root \"" + Root() + L"\"";
+        STARTUPINFOW rsi{ sizeof(rsi) }; PROCESS_INFORMATION rpi{};
+        if (CreateProcessW(nullptr, runCmd.data(), nullptr, nullptr, FALSE, CREATE_NO_WINDOW | BELOW_NORMAL_PRIORITY_CLASS, nullptr, nullptr, &rsi, &rpi)) {
+            WaitForSingleObject(rpi.hProcess, 10 * 60 * 1000);
+            DWORD ec = 1; GetExitCodeProcess(rpi.hProcess, &ec);
+            CloseHandle(rpi.hThread); CloseHandle(rpi.hProcess);
+            if (ec == 0) Log(L"atualização automática (frame-rust): concluída (%ls)", novo.c_str());
+            else Log(L"atualização automática (frame-rust): falhou (código %lu); pode tentar manualmente em Ajustes", ec);
+        }
+    } else if (notify) {
+        Log(L"atualização (frame-rust): %ls disponível (instalada %ls)", novo.c_str(), atual.c_str());
+        atualizacao::Avisar(Tr(L"Atualização do motor ao vivo"),
+                            L"frame-rust " + novo + L" " + Tr(L"está pronto para instalar em Atualização de Software."));
+    }
+}
+
 void Registrar() {
     std::wstring key = std::wstring(L"Software\\Classes\\AppUserModelId\\") + AUMID;
     HKEY k = nullptr;
@@ -107,6 +171,7 @@ void atualizacao::Start(HWND msgWnd) {
         Sleep(90 * 1000);  // depois de entrar: não disputa a rede e o disco com o login
         for (;;) {
             try { Checar(); } catch (...) {}
+            try { ChecarComponentes(); } catch (...) {}
             Sleep(6 * 60 * 60 * 1000);
         }
     }).detach();
