@@ -2279,6 +2279,33 @@ Page Fundo() {
         else if (in(b2)) AddPhoto();
     };
     p.groups.push_back(Plain(head));
+    // Built-in live wallpaper engine (frame-rust sidecar in ..\live\frame-rust.exe)
+    {
+        auto liveExe = [] {
+            std::wstring b = BinDir();
+            size_t sl = b.find_last_of(L"\\/");
+            if (sl != std::wstring::npos) b = b.substr(0, sl);
+            return b + L"\\live\\frame-rust.exe";
+        };
+        std::wstring exe = liveExe();
+        bool installed = GetFileAttributesW(exe.c_str()) != INVALID_FILE_ATTRIBUTES;
+        std::vector<Row> liveRows;
+        liveRows.push_back(Toggle(L"Papel de parede ao vivo (frame-rust)",
+            [] { return Setting(L"papel_vivo", L"0") == L"1"; },
+            [](bool on) { SetSetting(L"papel_vivo", on ? L"1" : L"0"); Rebuild(); },
+            installed ? L"Usa o motor frame-rust integrado ao TejOS (cenas do Wallpaper Engine, Live2D, vídeos e web), sem precisar do Lively Wallpaper."
+                      : L"Coloque frame-rust.exe em %LOCALAPPDATA%\\Programs\\TejOS\\live\\ para usar papéis de parede animados integrados."));
+        if (installed) {
+            liveRows.push_back(Button(L"Biblioteca de papéis ao vivo", L"Abrir biblioteca…",
+                [liveExe] {
+                    std::wstring p = liveExe();
+                    std::wstring d = p.substr(0, p.find_last_of(L"\\/"));
+                    ShellExecuteW(nullptr, L"open", p.c_str(), nullptr, d.c_str(), SW_SHOWNORMAL);
+                },
+                L"Escolha vídeos, cenas 3D, Live2D ou baixe papéis grátis no Discover (Wallhaven, NASA, MotionBGs)."));
+        }
+        p.groups.push_back(G(liveRows, L"Papel de Parede ao Vivo"));
+    }
     // seções como no Ajustes do macOS 26: Papéis de Parede Dinâmicos (um por versão do sistema, do mais novo
     // ao mais antigo; "Mostrar Todas" abre todos), Suas Fotos (com "Adicionar Foto…" primeiro), os Aerials por
     // categoria (Paisagem, Cidades, Debaixo d'Água, Terra) e Mac. Os do sistema ficam em

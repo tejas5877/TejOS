@@ -2269,6 +2269,55 @@ bool mesa::IconAt(POINT screen) {
     return HitScreen(screen) >= 0;
 }
 
+std::wstring LiveEnginePath() {
+    std::wstring base = shell::dir;
+    size_t sl = base.find_last_of(L"\\/");
+    if (sl != std::wstring::npos) base = base.substr(0, sl);
+    return base + L"\\live\\frame-rust.exe";
+}
+bool LiveEngineRunning() {
+    HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+    if (snap == INVALID_HANDLE_VALUE) return false;
+    PROCESSENTRY32W pe{ sizeof(pe) };
+    bool found = false;
+    if (Process32FirstW(snap, &pe)) do {
+        if (!_wcsicmp(pe.szExeFile, L"frame-rust.exe")) { found = true; break; }
+    } while (Process32NextW(snap, &pe));
+    CloseHandle(snap);
+    return found;
+}
+void EnsureLiveEngine(bool want) {
+    std::wstring exe = LiveEnginePath();
+    if (want) {
+        if (GetFileAttributesW(exe.c_str()) == INVALID_FILE_ATTRIBUTES) {
+            Log(L"mesa: papel de parede ao vivo ligado, mas %ls não foi encontrado", exe.c_str());
+            return;
+        }
+        if (LiveEngineRunning()) return;
+        std::wstring dir = exe.substr(0, exe.find_last_of(L"\\/"));
+        std::wstring cmd = L"\"" + exe + L"\" --minimized";
+        STARTUPINFOW si{ sizeof(si) }; PROCESS_INFORMATION pi{};
+        if (CreateProcessW(nullptr, cmd.data(), nullptr, nullptr, FALSE, 0, nullptr, dir.c_str(), &si, &pi)) {
+            CloseHandle(pi.hThread); CloseHandle(pi.hProcess);
+            Log(L"mesa: motor de papel de parede ao vivo iniciado (frame-rust.exe --minimized)");
+        } else Log(L"mesa: erro ao iniciar frame-rust.exe (%lu)", GetLastError());
+    } else {
+        HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+        if (snap == INVALID_HANDLE_VALUE) return;
+        PROCESSENTRY32W pe{ sizeof(pe) };
+        if (Process32FirstW(snap, &pe)) do {
+            if (!_wcsicmp(pe.szExeFile, L"frame-rust.exe")) {
+                if (HANDLE ph = OpenProcess(PROCESS_TERMINATE, FALSE, pe.th32ProcessID)) {
+                    TerminateProcess(ph, 0);
+                    CloseHandle(ph);
+                }
+            }
+        } while (Process32NextW(snap, &pe));
+        CloseHandle(snap);
+        Log(L"mesa: motor de papel de parede ao vivo encerrado (frame-rust.exe)");
+    }
+}
+
 void mesa::Start(HINSTANCE hi, HWND msgWnd) {
     g_hi = hi; g_msgWnd = msgWnd;
     g_explorerAtStart = ExplorerProgman() != nullptr;
@@ -2286,6 +2335,7 @@ void mesa::Start(HINSTANCE hi, HWND msgWnd) {
     SetTimer(g_ctl, 3, 1500, nullptr);
     Log(L"mesa: ajuste explorer=%ls, Shell registrado como shell do Windows: %ls", shell::Setting(L"explorer", L"(vazio)").c_str(), WinlogonIsOurs() ? L"sim" : L"não");
     if (!shell::nativo) StartWatchdog();  // sempre: Ctrl+Alt+Shift+F11 e Shell travado devolvem o Explorador; Shell caído também
+    if (shell::Setting(L"papel_vivo", L"0") == L"1") EnsureLiveEngine(true);
     Tick();
 }
 
@@ -2297,6 +2347,7 @@ void mesa::DepoisDoJogo() {
 void mesa::SettingsChanged() {
     Log(L"mesa: ajustes mudaram (explorer=%ls)", shell::Setting(L"explorer", L"1").c_str());
     if (g_ctl) { g_closeTries = 0; Tick(); }
+    { static int lastLive = -1; int wantLive = shell::Setting(L"papel_vivo", L"0") == L"1" ? 1 : 0; if (lastLive >= 0 && wantLive != lastLive) EnsureLiveEngine(wantLive == 1); lastLive = wantLive; }
     { static int lastIcons = -1; int on = IconesOn() ? 1 : 0; if (lastIcons >= 0 && on != lastIcons && Primary()) Redraw(); lastIcons = on; }  // ícones ligados/desligados nos Ajustes
     if (LerMedidas() && Primary()) { ForgetIcons(); QueueIcons(); Redraw(); }  // tamanho do ícone, grade ou texto mudou
     {   // issue #48: trocou o tema: as pastas da mesa trocam junto
